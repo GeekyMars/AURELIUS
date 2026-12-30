@@ -1,0 +1,170 @@
+{
+  "release": "0.1.0",
+  "tested_rendering": "software",
+  "browser_qa": {
+    "browser": "158.0.8127.0",
+    "kind": "Headless Chromium, software WebGL. Viewport emulation, not real hardware.",
+    "results": [
+      {
+        "profile": "desktop",
+        "viewport": [
+          1152,
+          768
+        ],
+        "checks": [
+          "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "exported schema/records and valid import after explicit confirmation",
+          "task create→reload→edit/complete→reload→delete via UI; invalid import preserves content",
+          "explicit clear and demo reset via UI",
+          "all 9 direct hash routes render without overflow",
+          "true WebGL draws, nonuniform rendered canvas",
+          "visually distinct animated frames",
+          "hidden visibility signal stops GPU draws and resumes on return",
+          "immersive dialog, Escape and focus return",
+          "switch off unmounts renderer and stops GL draws",
+          "ordinary again on fresh load",
+          "no failed resources, uncaught errors or third-party requests"
+        ],
+        "errors": [],
+        "bad_responses": [],
+        "pixel_stddev": 59.173,
+        "frame_difference": 6.332,
+        "additional_draw_calls": 3740,
+        "section_pixel_difference": 15.411
+      },
+      {
+        "profile": "mobile",
+        "viewport": [
+          393,
+          852
+        ],
+        "checks": [
+          "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "true WebGL draws, nonuniform rendered canvas",
+          "visually distinct animated frames",
+          "hidden visibility signal stops GPU draws and resumes on return",
+          "immersive dialog, Escape and focus return",
+          "switch off unmounts renderer and stops GL draws",
+          "ordinary again on fresh load",
+          "no failed resources, uncaught errors or third-party requests"
+        ],
+        "errors": [],
+        "bad_responses": [],
+        "pixel_stddev": 72.85,
+        "frame_difference": 4.461,
+        "additional_draw_calls": 4814,
+        "section_pixel_difference": 39.02
+      },
+      {
+        "profile": "reduced",
+        "viewport": [
+          1152,
+          768
+        ],
+        "checks": [
+          "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "true WebGL draws, nonuniform rendered canvas",
+          "reduced motion: identical settled frames, zero new draw calls",
+          "nine sections give nine distinct stationary camera views",
+          "manual camera movement changes static reduced-motion composition",
+          "immersive dialog, Escape and focus return",
+          "switch off unmounts renderer and stops GL draws",
+          "ordinary again on fresh load",
+          "no failed resources, uncaught errors or third-party requests"
+        ],
+        "errors": [],
+        "bad_responses": [],
+        "pixel_stddev": 59.397,
+        "frame_difference": 0.0,
+        "additional_draw_calls": 0,
+        "settled_draw_delta": 0,
+        "settled_pixel_diff": 0.0,
+        "distinct_static_section_poses": 9
+      },
+      {
+        "profile": "fallback",
+        "viewport": [
+          1152,
+          768
+        ],
+        "checks": [
+          "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "WebGL unavailable: recover ordinary interface"
+        ],
+        "errors": [],
+        "bad_responses": []
+      }
+    ]
+  },
+  "ordinary_layout": [
+    {
+      "viewport": [
+        320,
+        640
+      ],
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        393,
+        852
+      ],
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    }
+  ],
+  "dist_sha256": {
+    "assets/CinemaScene-D55gOncb.js": "a429d554a3710f3709471a20f67f4f291f95d0599674c92173af9458e09db4a9",
+    "assets/CinemaScene-Q15BE1hB.css": "b070360283582a14b88fef682ef1935f0be555cb80287b8650d434a42422df38",
+    "assets/armillary-dial.webp": "746220a4b6cadf99373ea962e9ce0d9513b6d55bfc4ef5dfabbec105935b73e7",
+    "assets/index-C0iqbUuV.css": "f63e57475f0434bb784df0f7fb05c4e8a4a8c523ed7ddb6e5a49dc6dfa59c007",
+    "assets/index-DMrG-GXj.js": "9c2caee57d07833d53f3e3563257dcc7aa32afd3a9432a565f1e505f0fe71442",
+    "assets/materials/basalt-color.webp": "6b6c3011d6a6b5d65b26aacffb79d0ad36ca6857c75a2b17a72fbe16f6bc966e",
+    "assets/materials/basalt-normal.webp": "49e4cc5c81f7ac2fa7e03e73e7fc2b087d0f164235d99edf6d2dfcd90931c28b",
+    "assets/materials/basalt-orm.webp": "2879c918b01936a54650c654f937d28b7724c7b634700c42fe74bd66dae0a727",
+    "assets/materials/bronze-color.webp": "582d74510d7cb2a26656049f6e0314f0b739ab01069039225d86ca64ef4a40ee",
+    "assets/materials/bronze-normal.webp": "46d350f523e121375316a1c411e4478194621b19fdfa5475a878f09106226600",
+    "assets/materials/bronze-orm.webp": "76cd46f04187db1dec8dc76c193c2ad1d20ec0353f4ad5e45dfc791ea295a363",
+    "assets/materials/sand-color.webp": "664056253ccd6550c9dbd6b0b6c82fb7fbe57a77c27182ac9487d0f208fd8508",
+    "assets/materials/sand-normal.webp": "f7def9a8ff7a37851417398fe1c9d881cf5be3b7852ec34d7ad2d595765be9cf",
+    "assets/materials/sand-orm.webp": "7e2c8609f395ec7f0d647f3fa659e3294ce1b3503c6296d5addaed524b0dcbf7",
+    "assets/portal-relief.glb": "0ac16192f8d2fd4f4c5d405a152c499fce40fc77def9a2c309a650d55105b6b3",
+    "assets/sky.webp": "58b3a411e32f67b6f83e9c758440cc112db1d1661d6e7ef9746722763ece626b",
+    "index.html": "3e85bda8d46406464d7c0db8668786c190a1d4011a5ba1ce72c81d720c0b61d3"
+  },
+  "frame_diagnostic": {
+    "method": "visible rAF callbacks with GL draw-call activity; software SwiftShader, new headless desktop context, DPR 1, high setting; no screenshot during sample",
+    "browser": "158.0.8127.0",
+    "viewport": [
+      1024,
+      768
+    ],
+    "window_s": 6,
+    "sample_count": 14,
+    "median_frame_ms": 399.95,
+    "p95_frame_ms": 766.7,
+    "mean_observed_frames_per_s": 2.24,
+    "physical_device": false
+  }
+}
