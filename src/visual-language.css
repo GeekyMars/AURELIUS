@@ -3,7 +3,8 @@
  * Last-loaded appearance layer. Existing app/dashboard sheets own geometry,
  * document flow, typography scale, and semantics; these tokens describe
  * shared materials, tactile controls and one short activation accent.
- * No external assets, filters or continuous animation in this layer.
+ * Original local fracture vectors only; no external assets, blur filters
+ * or continuous animation in this layer.
  */
 .arb-shell[data-cinema] {
   --aur-text: #f3eadc;
@@ -15,11 +16,27 @@
   --aur-surface: #100e0d;
   --aur-raised: linear-gradient(168deg, #29231d, #191614 54%, #100e0c);
   --aur-raised-hover: linear-gradient(168deg, #3b2d20, #211912 62%, #18130f);
+  /* Polished volcanic glass: cool leaden reflection over an obsidian core,
+     an angular plane change, and a narrow warm rim. The artwork lives in
+     backgrounds, beneath all inscriptions and controls. */
+  --aur-fracture-a: url('./materials/obsidian-fracture-a.svg');
+  --aur-fracture-b: url('./materials/obsidian-fracture-b.svg');
+  --aur-fracture-c: url('./materials/obsidian-fracture-c.svg');
+  --aur-glass-top: var(--aur-fracture-a);
+  --aur-glass-bottom: var(--aur-fracture-c);
+  --aur-glass-top-size: clamp(146px, 24vw, 256px) auto;
+  --aur-glass-bottom-size: clamp(108px, 18vw, 219px) auto;
+  --aur-glass-veil: linear-gradient(#0000001f, #0000001f);
   --aur-panel-fill:
-    linear-gradient(145deg, #d7a2680c, transparent 47%),
-    linear-gradient(180deg, #211b16, #141211 60%, #100e0d);
-  --aur-panel-rim: #9c79555c;
-  --aur-panel-shadow: inset 0 1px 0 #e8ba7a13, 0 6px 21px #00000027;
+    linear-gradient(145deg, #b5c3d12a 0%, #8e9ba30d 16%, transparent 16.4%, transparent 75%, #d9aa7920 75.4%, #73503308),
+    linear-gradient(115deg, transparent 24%, #a5afb518 37%, #c4cbd019 41%, transparent 56%),
+    linear-gradient(166deg, #1d1b20, #100e12 56%, #07070a);
+  --aur-panel-rim: #b3886475;
+  --aur-panel-shadow:
+    inset 0 1px 0 #e9c39d40,
+    inset 0 2px 6px #b1c2d01b,
+    inset 0 -2px 1px #00000095,
+    0 7px 21px #00000049;
   --aur-control-rim: #9b775e9c;
   --aur-control-shadow: inset 0 1px 0 #e3b67b20, inset 0 -2px 3px #00000024, 0 2px 4px #00000033;
   --aur-control-hover-shadow: inset 0 1px 0 #f0c2833d, 0 3px 8px #00000049;
@@ -51,11 +68,17 @@
   --aur-surface: #0c0604;
   --aur-raised: linear-gradient(160deg, #372117, #1d100b 55%, #100806);
   --aur-raised-hover: linear-gradient(160deg, #51301a, #2a160c 53%, #190d08);
+  --aur-glass-veil: linear-gradient(transparent, transparent);
   --aur-panel-fill:
-    linear-gradient(145deg, #e7823323 0%, transparent 43%),
-    linear-gradient(180deg, #180c07c9, #070403d6 66%, #060302e2);
-  --aur-panel-rim: #d68c5c71;
-  --aur-panel-shadow: inset 0 1px 1px #ffb67525, inset 0 -9px 24px #00000025, 0 6px 22px #09030160;
+    linear-gradient(145deg, #ffd09b27 0%, #c3999814 18%, transparent 18.5%, transparent 79%, #e0945421 79.4%, #a24f1811),
+    linear-gradient(115deg, transparent 22%, #d9af8a14 36%, #e5c4a71d 41%, transparent 55%),
+    linear-gradient(163deg, #201a1bc2, #0d0b10cc 56%, #080608e1);
+  --aur-panel-rim: #e29b677e;
+  --aur-panel-shadow:
+    inset 0 1px 1px #ffca8d54,
+    inset 0 2px 7px #d1a18323,
+    inset 0 -2px 2px #000000a3,
+    0 8px 24px #09030175;
   --aur-control-rim: #cc895cb3;
   --aur-control-shadow: inset 0 1px 1px #ffbc7b32, inset 0 -2px 4px #02010160, 0 3px 6px #0006;
   --aur-control-hover-shadow: inset 0 1px 1px #ffc8944d, 0 0 19px #e8843438, 0 3px 9px #0006;
@@ -79,16 +102,47 @@
 }
 .arb-shell[data-cinema] .ar-dash [data-sand-surface],
 .arb-shell[data-cinema] .arb-atlas,
-.arb-shell[data-cinema] .arb-expedition {
+.arb-shell[data-cinema] .arb-expedition,
+.arb-shell[data-cinema] .ar-dash .ar-task-form {
+  /* Resolve the local fracture size and variant on each tile, not the
+     inherited shell, so adjacent tile patterns genuinely differ. */
+  --aur-glass-layers:
+    var(--aur-glass-veil),
+    var(--aur-glass-top) right top / var(--aur-glass-top-size) no-repeat,
+    var(--aur-glass-bottom) left bottom / var(--aur-glass-bottom-size) no-repeat;
+  --aur-panel-glass: var(--aur-glass-layers), var(--aur-panel-fill);
   border-radius: var(--aur-radius);
   border: 1px solid var(--aur-panel-rim);
   border-top-color: var(--aur-metal);
-  background: var(--aur-panel-fill);
+  background: var(--aur-panel-glass);
   box-shadow: var(--aur-panel-shadow);
 }
-/* Card composition stays intact; atmosphere shows through the open gaps. */
+/* Vary the natural breaks and their scale, while the actual tile rectangles
+   remain unchanged for the sand physics and keyboard/pointer hit targets. */
+.arb-shell[data-cinema] .ar-dash [data-sand-surface]:nth-child(even),
+.arb-shell[data-cinema] .arb-atlas {
+  --aur-glass-top: var(--aur-fracture-b);
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button {
+  --aur-glass-top-size: min(57%, 153px) auto;
+  --aur-glass-bottom-size: min(43%, 104px) auto;
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button:nth-child(2) {
+  --aur-glass-top-size: min(64%, 170px) auto;
+  --aur-glass-bottom-size: min(34%, 90px) auto;
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button:nth-child(3) {
+  --aur-glass-top-size: min(55%, 140px) auto;
+  --aur-glass-bottom: none;
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button:nth-child(4) {
+  --aur-glass-top-size: min(48%, 130px) auto;
+  --aur-glass-bottom-size: min(55%, 132px) auto;
+}
+/* Atlas artwork stays intact; its large fractured frame reflects the light. */
 .arb-shell[data-cinema] .ar-dash .ar-atlas {
   background:
+    var(--aur-glass-layers),
     radial-gradient(ellipse at 65% 30%, #9a5c2c50, transparent 62%),
     var(--aur-panel-fill);
 }
@@ -242,7 +296,7 @@
 .arb-shell[data-cinema] .ar-dash .ar-metrics button:not(:disabled) {
   --aur-button-sheen: var(--aur-sheen);
   color: var(--aur-text);
-  background: var(--aur-panel-fill);
+  background: var(--aur-panel-glass);
   border: 1px solid var(--aur-panel-rim);
   border-top-color: var(--aur-metal);
   border-radius: var(--aur-radius);
@@ -289,7 +343,7 @@
 .arb-shell[data-cinema] .ar-dash .ar-task-form {
   border-radius: var(--aur-radius);
   border-color: var(--aur-panel-rim);
-  background: var(--aur-panel-fill);
+  background: var(--aur-panel-glass);
   box-shadow: var(--aur-panel-shadow);
 }
 .arb-shell[data-cinema] .ar-dash :is(.ar-confirm, .ar-saving, .ar-tag, .ar-source) {
@@ -384,7 +438,7 @@
   }
 }
 @media (forced-colors: active) {
-  .arb-shell[data-cinema] :is(button, select, input, .arb-nav a, [data-sand-surface]) {
+  .arb-shell[data-cinema] :is(button, select, input, .arb-nav a, [data-sand-surface], .arb-atlas, .arb-expedition, .ar-task-form) {
     background: Canvas !important;
     color: CanvasText !important;
     border-color: ButtonText !important;

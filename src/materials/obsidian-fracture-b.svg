@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="180" viewBox="0 0 256 180">
+  <title>Conchoidal fracture — upper right, variant B</title>
+  <defs>
+    <linearGradient id="light" x1="237" y1="12" x2="49" y2="111" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffdcaa" stop-opacity=".86"/><stop offset=".27" stop-color="#d19663" stop-opacity=".62"/><stop offset=".66" stop-color="#8f7f74" stop-opacity=".26"/><stop offset="1" stop-color="#a2816e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="256" y1="0" x2="85" y2="127" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b0bed0" stop-opacity=".27"/><stop offset=".30" stop-color="#637487" stop-opacity=".14"/><stop offset="1" stop-color="#0d131b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cut" x1="247" y1="11" x2="42" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#010102" stop-opacity=".91"/><stop offset=".57" stop-color="#010102" stop-opacity=".65"/><stop offset="1" stop-color="#010102" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="250" y1="15" x2="117" y2="121" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dea36a" stop-opacity=".24"/><stop offset=".40" stop-color="#a17553" stop-opacity=".1"/><stop offset="1" stop-color="#12131b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 0H109L127 16 153 15 166 30 189 24 218 46 247 37 256 38Z" fill="url(#glass)"/>
+  <path d="M256 0H194L202 13 224 18 230 32 247 37 256 38Z" fill="#91735e" opacity=".17"/>
+  <path d="M256 38L247 37 218 46 208 67 219 80 239 84 256 106Z" fill="url(#warm)"/>
+  <path d="M166 30L153 15 127 16 109 0 94 0 73 38 92 44 126 33 142 42Z" fill="#808f9b" opacity=".075"/>
+  <path d="M218 46L189 24 166 30 153 56 136 62 142 86 165 83 187 97 208 67Z" fill="url(#glass)" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="miter">
+    <path d="M256 38L247 37 218 46 189 24 166 30 142 42 126 33 92 44 81 59 64 66 52 88" stroke="url(#cut)" stroke-width="4.2"/>
+    <path d="M256 40L247 39 219 48 190 26 167 32 143 44 127 35 93 46 82 61 65 68 53 89" stroke="url(#light)" stroke-width="1.8"/>
+    <path d="M194 -2L202 13 224 18 230 32 218 46 208 67 219 80 218 98 197 112 192 127" stroke="url(#cut)" stroke-width="3.5"/>
+    <path d="M195 0L203 14 225 19 231 33 219 47 209 68 220 81 219 99 198 113 193 128" stroke="url(#light)" stroke-width="1.6"/>
+    <path d="M109 0L127 16 153 15 166 30 153 56 136 62 142 86 126 98 119 117M92 44L73 38 52 48 44 72M219 80L239 84 256 106" stroke="url(#cut)" stroke-width="2.5"/>
+    <path d="M110 1L128 17 154 16 167 31 154 57 137 63 143 87 127 99 120 118M93 45L74 39 53 49 45 73M220 81L240 85 256 108" stroke="url(#glass)" stroke-width="1.75"/>
+    <path d="M256 13L238 16 225 19M208 68L191 66 182 77M142 87L166 84 179 98" stroke="url(#light)" stroke-width="1.4" opacity=".7"/>
+    <path d="M256 0H229L224 6 207 8 203 14M246 39L253 47 256 47" stroke="url(#light)" stroke-width="2.1"/>
+  </g>
+  <path d="M256 0H232L224 6 236 8 249 5 256 12Z" fill="#010203" opacity=".73"/>
+  <path d="M224 6L236 8 249 5" stroke="#f6c18a" stroke-opacity=".5" stroke-width="1.4" fill="none"/>
+</svg>
