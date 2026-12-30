@@ -1,12 +1,12 @@
 {
-  "release": "0.2.0",
-  "art": "Ember Meridian — sunset after the storm (A+B choice)",
+  "release": "0.3.0",
+  "art": "Ember Meridian — sunset after the storm (A+B choice, preserved)",
   "tested_rendering": "software",
   "unit_static": {
     "data": 12,
-    "physics": 8,
+    "physics": 10,
     "dist": 6,
-    "passed": 26
+    "passed": 28
   },
   "browser_qa": {
     "browser": "158.0.8127.0",
@@ -20,16 +20,20 @@
         ],
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "ordinary-mode tile hover/pressed/focus styles and dashboard-only animated navigation",
           "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "cinematic-mode tile hover/pressed/focus feedback; no click-through",
+          "metric labels expose real committed count immediately, visual counter settles to it after create/complete",
           "exported schema/records and valid import after explicit confirmation",
           "task create→reload→edit/complete→reload→delete via UI; invalid import preserves content",
           "explicit clear and demo reset via UI",
           "all 9 direct hash routes render without overflow",
           "actual 2D canvas bytes and draw-call counters change",
+          "dashboard-only transition and continuous art/canvas identity; real gust releases old deposits, rest settles anew; rapid nav last-wins, history back-forward",
           "real particles hit and leave visible deposits on marked surfaces",
           "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
           "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
-          "hidden page pauses canvas; resume on visibility",
+          "hidden page pauses canvas, skips route animation/gust; resume without replay",
           "optional 3D true WebGL moving frames, 2D inactive behind modal",
           "Escape returns focus, unmounts 3D, restores desert",
           "OFF removes ambient layers and stops CPU/GL drawing",
@@ -38,15 +42,164 @@
         ],
         "errors": [],
         "bad_responses": [],
+        "ordinary_button_styles": {
+          "tile": {
+            "normal": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(215, 162, 104, 0.047), rgba(0, 0, 0, 0) 47%), linear-gradient(rgb(33, 27, 22), rgb(20, 18, 17) 60%, rgb(16, 14, 13))",
+              "rgb(179, 135, 90)",
+              "rgba(232, 186, 122, 0.075) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.153) 0px 6px 21px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "hover": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(215, 162, 104, 0.047), rgba(0, 0, 0, 0) 47%), linear-gradient(rgb(33, 27, 22), rgb(20, 18, 17) 60%, rgb(16, 14, 13))",
+              "rgb(228, 181, 124)",
+              "rgba(255, 188, 117, 0.25) 0px 1px 1px 0px inset, rgba(240, 194, 131, 0.24) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.286) 0px 3px 8px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "pressed": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(215, 162, 104, 0.047), rgba(0, 0, 0, 0) 47%), linear-gradient(rgb(33, 27, 22), rgb(20, 18, 17) 60%, rgb(16, 14, 13))",
+              "rgb(228, 181, 124)",
+              "rgba(0, 0, 0, 0.533) 0px 2px 5px 0px inset, rgba(233, 181, 121, 0.086) 0px 0px 0px 1px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "focus": true
+          },
+          "primary": {
+            "normal": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(248, 215, 164) 0%, rgb(230, 185, 131) 42%, rgb(196, 142, 84) 100%)",
+              "rgb(255, 226, 175)",
+              "rgba(255, 244, 213, 0.55) 0px 1px 0px 0px inset, rgba(154, 81, 21, 0.24) 0px -2px 4px 0px inset, rgba(0, 0, 0, 0.333) 0px 3px 7px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "hover": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(255, 234, 191) 0%, rgb(245, 202, 145) 49%, rgb(215, 160, 99) 100%)",
+              "rgb(228, 181, 124)",
+              "rgba(255, 243, 218, 0.686) 0px 1px 1px 0px inset, rgba(220, 152, 70, 0.196) 0px 3px 12px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "pressed": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(248, 215, 164) 0%, rgb(230, 185, 131) 42%, rgb(196, 142, 84) 100%)",
+              "rgb(228, 181, 124)",
+              "rgba(0, 0, 0, 0.533) 0px 2px 5px 0px inset, rgba(233, 181, 121, 0.086) 0px 0px 0px 1px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "focus": true
+          }
+        },
+        "ordinary_route_transition": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 94.8,
+          "running_samples": 18,
+          "nframes": 54
+        },
+        "cinema_button_styles": {
+          "tile": {
+            "normal": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(231, 130, 51, 0.137) 0%, rgba(0, 0, 0, 0) 43%), linear-gradient(rgba(24, 12, 7, 0.79), rgba(7, 4, 3, 0.84) 66%, rgba(6, 3, 2, 0.886))",
+              "rgb(217, 139, 82)",
+              "rgba(255, 182, 117, 0.145) 0px 1px 1px 0px inset, rgba(0, 0, 0, 0.145) 0px -9px 24px 0px inset, rgba(9, 3, 1, 0.376) 0px 6px 22px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "hover": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(231, 130, 51, 0.137) 0%, rgba(0, 0, 0, 0) 43%), linear-gradient(rgba(24, 12, 7, 0.79), rgba(7, 4, 3, 0.84) 66%, rgba(6, 3, 2, 0.886))",
+              "rgb(255, 193, 132)",
+              "rgba(255, 188, 117, 0.25) 0px 1px 1px 0px inset, rgba(255, 200, 148, 0.3) 0px 1px 1px 0px inset, rgba(232, 132, 52, 0.22) 0px 0px 19px 0px, rgba(0, 0, 0, 0.4) 0px 3px 9px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "pressed": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(145deg, rgba(231, 130, 51, 0.137) 0%, rgba(0, 0, 0, 0) 43%), linear-gradient(rgba(24, 12, 7, 0.79), rgba(7, 4, 3, 0.84) 66%, rgba(6, 3, 2, 0.886))",
+              "rgb(255, 193, 132)",
+              "rgba(0, 0, 0, 0.6) 0px 2px 5px 0px inset, rgba(247, 163, 80, 0.19) 0px 0px 9px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "focus": true
+          },
+          "primary": {
+            "normal": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(255, 219, 173) 0%, rgb(241, 183, 123) 42%, rgb(209, 138, 69) 100%)",
+              "rgb(255, 226, 175)",
+              "rgba(255, 244, 213, 0.55) 0px 1px 0px 0px inset, rgba(154, 81, 21, 0.24) 0px -2px 4px 0px inset, rgba(0, 0, 0, 0.333) 0px 3px 7px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "hover": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(255, 231, 192), rgb(255, 199, 142) 44%, rgb(223, 155, 85))",
+              "rgb(255, 193, 132)",
+              "rgba(255, 243, 218, 0.686) 0px 1px 1px 0px inset, rgba(220, 152, 70, 0.196) 0px 3px 12px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "pressed": [
+              "rgba(0, 0, 0, 0)",
+              "linear-gradient(156deg, rgb(255, 219, 173) 0%, rgb(241, 183, 123) 42%, rgb(209, 138, 69) 100%)",
+              "rgb(255, 193, 132)",
+              "rgba(0, 0, 0, 0.6) 0px 2px 5px 0px inset, rgba(247, 163, 80, 0.19) 0px 0px 9px 0px",
+              "none",
+              "none",
+              "3px"
+            ],
+            "focus": true
+          }
+        },
         "sand_stats_start": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "133",
-          "impacts": "301",
-          "deposits": "157",
-          "settled": "43",
-          "releases": "114",
+          "frame": "91",
+          "impacts": "236",
+          "deposits": "80",
+          "settled": "7",
+          "releases": "73",
           "surfaces": "9",
+          "gusts": "6",
+          "releasedByGust": "58",
+          "gustCoalesced": "2",
+          "gustActive": "true",
+          "gustDirection": "left",
           "particles": "734",
           "pixels": "884736",
           "motion": "full"
@@ -54,22 +207,96 @@
         "sand_stats_end": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "183",
-          "impacts": "533",
-          "deposits": "234",
-          "settled": "117",
-          "releases": "117",
+          "frame": "142",
+          "impacts": "356",
+          "deposits": "154",
+          "settled": "81",
+          "releases": "73",
           "surfaces": "9",
+          "gusts": "6",
+          "releasedByGust": "58",
+          "gustCoalesced": "2",
+          "gustActive": "false",
+          "gustDirection": "left",
           "particles": "734",
           "pixels": "884736",
           "motion": "full"
         },
         "sand_collision_sample": {
           "surfaces": 9.0,
-          "impacts": 587.0,
-          "deposits": 239.0,
-          "settled": 118.0,
-          "pixels_near_surface": 698
+          "impacts": 377.0,
+          "deposits": 160.0,
+          "settled": 86.0,
+          "pixels_near_surface": 415
+        },
+        "route_anim": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 99,
+            "center_error": 0.3203125
+          },
+          "committed_nav_observed_ms": 119.4,
+          "running_samples": 14,
+          "nframes": 29
+        },
+        "route_gust": {
+          "before": {
+            "testid": "sand-field",
+            "active": "true",
+            "frame": "148",
+            "impacts": "377",
+            "deposits": "160",
+            "settled": "86",
+            "releases": "74",
+            "surfaces": "9",
+            "gusts": "6",
+            "releasedByGust": "58",
+            "gustCoalesced": "2",
+            "gustActive": "false",
+            "gustDirection": "left",
+            "particles": "734",
+            "pixels": "884736",
+            "motion": "full"
+          },
+          "after": {
+            "testid": "sand-field",
+            "active": "true",
+            "frame": "207",
+            "impacts": "651",
+            "deposits": "250",
+            "settled": "77",
+            "releases": "173",
+            "surfaces": "4",
+            "gusts": "7",
+            "releasedByGust": "155",
+            "gustCoalesced": "2",
+            "gustActive": "false",
+            "gustDirection": "right",
+            "particles": "734",
+            "pixels": "884736",
+            "motion": "full"
+          },
+          "settling": {
+            "surfaces": 4.0,
+            "impacts": 651.0,
+            "deposits": 250.0,
+            "settled": 77.0,
+            "pixels_near_surface": 348
+          }
+        },
+        "rapid_navigation": {
+          "gust_starts": 1.0,
+          "coalesced": 0.0
         },
         "particle_counts": {
           "high": 734.0,
@@ -77,14 +304,14 @@
         },
         "post_scroll_collision_sample": {
           "surfaces": 3.0,
-          "impacts": 80.0,
-          "deposits": 51.0,
-          "settled": 38.0,
-          "pixels_near_surface": 183
+          "impacts": 146.0,
+          "deposits": 31.0,
+          "settled": 5.0,
+          "pixels_near_surface": 69
         },
-        "3d_pixel_stddev": 64.415,
-        "3d_frame_difference": 1.765,
-        "3d_additional_draw_calls": 3910
+        "3d_pixel_stddev": 64.273,
+        "3d_frame_difference": 7.658,
+        "3d_additional_draw_calls": 3400
       },
       {
         "profile": "mobile",
@@ -96,10 +323,11 @@
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
           "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
           "actual 2D canvas bytes and draw-call counters change",
+          "dashboard-only transition and continuous art/canvas identity; real gust releases old deposits, rest settles anew; rapid nav last-wins, history back-forward",
           "real particles hit and leave visible deposits on marked surfaces",
           "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
           "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
-          "hidden page pauses canvas; resume on visibility",
+          "hidden page pauses canvas, skips route animation/gust; resume without replay",
           "optional 3D true WebGL moving frames, 2D inactive behind modal",
           "Escape returns focus, unmounts 3D, restores desert",
           "OFF removes ambient layers and stops CPU/GL drawing",
@@ -111,12 +339,17 @@
         "sand_stats_start": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "85",
-          "impacts": "153",
-          "deposits": "52",
+          "frame": "54",
+          "impacts": "85",
+          "deposits": "45",
           "settled": "45",
-          "releases": "7",
+          "releases": "0",
           "surfaces": "8",
+          "gusts": "0",
+          "releasedByGust": "0",
+          "gustCoalesced": "0",
+          "gustActive": "false",
+          "gustDirection": "right",
           "particles": "278",
           "pixels": "334836",
           "motion": "full"
@@ -124,22 +357,96 @@
         "sand_stats_end": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "136",
-          "impacts": "323",
-          "deposits": "69",
+          "frame": "112",
+          "impacts": "224",
+          "deposits": "61",
           "settled": "45",
-          "releases": "24",
+          "releases": "16",
           "surfaces": "8",
+          "gusts": "0",
+          "releasedByGust": "0",
+          "gustCoalesced": "0",
+          "gustActive": "false",
+          "gustDirection": "right",
           "particles": "278",
           "pixels": "334836",
           "motion": "full"
         },
         "sand_collision_sample": {
           "surfaces": 8.0,
-          "impacts": 359.0,
-          "deposits": 76.0,
+          "impacts": 224.0,
+          "deposits": 61.0,
           "settled": 45.0,
-          "pixels_near_surface": 327
+          "pixels_near_surface": 299
+        },
+        "route_anim": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 88,
+            "center_error": 0.1796875
+          },
+          "committed_nav_observed_ms": 133.5,
+          "running_samples": 10,
+          "nframes": 50
+        },
+        "route_gust": {
+          "before": {
+            "testid": "sand-field",
+            "active": "true",
+            "frame": "117",
+            "impacts": "245",
+            "deposits": "64",
+            "settled": "45",
+            "releases": "19",
+            "surfaces": "8",
+            "gusts": "0",
+            "releasedByGust": "0",
+            "gustCoalesced": "0",
+            "gustActive": "false",
+            "gustDirection": "right",
+            "particles": "278",
+            "pixels": "334836",
+            "motion": "full"
+          },
+          "after": {
+            "testid": "sand-field",
+            "active": "true",
+            "frame": "209",
+            "impacts": "690",
+            "deposits": "111",
+            "settled": "45",
+            "releases": "66",
+            "surfaces": "4",
+            "gusts": "1",
+            "releasedByGust": "45",
+            "gustCoalesced": "0",
+            "gustActive": "false",
+            "gustDirection": "right",
+            "particles": "278",
+            "pixels": "334836",
+            "motion": "full"
+          },
+          "settling": {
+            "surfaces": 4.0,
+            "impacts": 690.0,
+            "deposits": 111.0,
+            "settled": 45.0,
+            "pixels_near_surface": 152
+          }
+        },
+        "rapid_navigation": {
+          "gust_starts": 1.0,
+          "coalesced": 0.0
         },
         "particle_counts": {
           "high": 278.0,
@@ -147,14 +454,14 @@
         },
         "post_scroll_collision_sample": {
           "surfaces": 3.0,
-          "impacts": 24.0,
-          "deposits": 15.0,
-          "settled": 10.0,
-          "pixels_near_surface": 44
+          "impacts": 102.0,
+          "deposits": 10.0,
+          "settled": 2.0,
+          "pixels_near_surface": 35
         },
-        "3d_pixel_stddev": 72.359,
-        "3d_frame_difference": 4.829,
-        "3d_additional_draw_calls": 4611
+        "3d_pixel_stddev": 72.354,
+        "3d_frame_difference": 4.737,
+        "3d_additional_draw_calls": 4452
       },
       {
         "profile": "reduced",
@@ -165,6 +472,7 @@
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
           "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "reduced navigation swaps immediately with no motion or gust",
           "reduced motion: static haze and sand framebuffer with zero new painting",
           "optional 3D reduced-motion: static draws and intentional keyboard rotation",
           "Escape returns focus, unmounts 3D, restores desert",
@@ -174,15 +482,38 @@
         ],
         "errors": [],
         "bad_responses": [],
+        "reduced_navigation": {
+          "states": [],
+          "seen": false,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 68.0,
+          "running_samples": 0,
+          "nframes": 56
+        },
         "sand_stats_start": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "2",
+          "frame": "6",
           "impacts": "0",
           "deposits": "0",
           "settled": "0",
           "releases": "0",
           "surfaces": "9",
+          "gusts": "0",
+          "releasedByGust": "0",
+          "gustCoalesced": "0",
+          "gustActive": "false",
+          "gustDirection": "right",
           "particles": "734",
           "pixels": "884736",
           "motion": "reduced"
@@ -190,12 +521,17 @@
         "sand_stats_end": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "2",
+          "frame": "6",
           "impacts": "0",
           "deposits": "0",
           "settled": "0",
           "releases": "0",
           "surfaces": "9",
+          "gusts": "0",
+          "releasedByGust": "0",
+          "gustCoalesced": "0",
+          "gustActive": "false",
+          "gustDirection": "right",
           "particles": "734",
           "pixels": "884736",
           "motion": "reduced"
@@ -213,11 +549,12 @@
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
           "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "transition fallback route without View Transition API",
           "actual 2D canvas bytes and draw-call counters change",
           "real particles hit and leave visible deposits on marked surfaces",
           "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
           "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
-          "hidden page pauses canvas; resume on visibility",
+          "hidden page pauses canvas, skips route animation/gust; resume without replay",
           "optional 3D unavailable: static fallback, full-page 2D otherwise usable",
           "Escape returns focus, unmounts 3D, restores desert",
           "OFF removes ambient layers and stops CPU/GL drawing",
@@ -226,15 +563,40 @@
         ],
         "errors": [],
         "bad_responses": [],
+        "fallback_navigation": {
+          "states": [
+            "fallback"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 67.9,
+          "running_samples": 19,
+          "nframes": 55
+        },
         "sand_stats_start": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "102",
-          "impacts": "441",
-          "deposits": "138",
-          "settled": "118",
-          "releases": "20",
+          "frame": "287",
+          "impacts": "1621",
+          "deposits": "296",
+          "settled": "43",
+          "releases": "253",
           "surfaces": "9",
+          "gusts": "2",
+          "releasedByGust": "208",
+          "gustCoalesced": "0",
+          "gustActive": "true",
+          "gustDirection": "left",
           "particles": "734",
           "pixels": "884736",
           "motion": "full"
@@ -242,22 +604,27 @@
         "sand_stats_end": {
           "testid": "sand-field",
           "active": "true",
-          "frame": "156",
-          "impacts": "792",
-          "deposits": "196",
-          "settled": "118",
-          "releases": "78",
+          "frame": "338",
+          "impacts": "1897",
+          "deposits": "355",
+          "settled": "97",
+          "releases": "258",
           "surfaces": "9",
+          "gusts": "2",
+          "releasedByGust": "208",
+          "gustCoalesced": "0",
+          "gustActive": "false",
+          "gustDirection": "left",
           "particles": "734",
           "pixels": "884736",
           "motion": "full"
         },
         "sand_collision_sample": {
           "surfaces": 9.0,
-          "impacts": 882.0,
-          "deposits": 208.0,
-          "settled": 118.0,
-          "pixels_near_surface": 1141
+          "impacts": 1972.0,
+          "deposits": 363.0,
+          "settled": 101.0,
+          "pixels_near_surface": 750
         },
         "particle_counts": {
           "high": 734.0,
@@ -265,10 +632,10 @@
         },
         "post_scroll_collision_sample": {
           "surfaces": 3.0,
-          "impacts": 61.0,
-          "deposits": 45.0,
-          "settled": 38.0,
-          "pixels_near_surface": 199
+          "impacts": 108.0,
+          "deposits": 21.0,
+          "settled": 4.0,
+          "pixels_near_surface": 99
         }
       }
     ]
@@ -363,23 +730,74 @@
       768
     ],
     "window_s": 6,
-    "sample_count": 361,
+    "sample_count": 360,
     "median_frame_ms": 16.7,
     "p95_frame_ms": 16.7,
     "mean_observed_frames_per_s": 60.0,
     "physical_device": false
   },
+  "keyboard_and_glint": [
+    {
+      "cinema": false,
+      "metric_keyboard_dashboard_focus": true,
+      "task_form_focus": true,
+      "nav_pointer_glint": [
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        }
+      ],
+      "glint_cleanup": true
+    },
+    {
+      "cinema": true,
+      "metric_keyboard_dashboard_focus": true,
+      "task_form_focus": true,
+      "nav_pointer_glint": [
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        }
+      ],
+      "glint_cleanup": true
+    },
+    {
+      "reduced_dynamic_no_click_glint_or_route_transition": true
+    }
+  ],
   "dist_sha256": {
-    "assets/CinemaScene-CTmogUrR.js": "6189f0aa7095b683ede71abf0c356402938860138765ee2f684a07cfe5252f75",
+    "assets/CinemaScene-B3T5F9dt.js": "852009b205c29a894af81ea11aa728db1c06aa3ef4241df0f9b48ec246e8248d",
     "assets/CinemaScene-Q15BE1hB.css": "b070360283582a14b88fef682ef1935f0be555cb80287b8650d434a42422df38",
+    "assets/DesertBackdrop-BkbfD566.js": "157e17ac5cddd99cb13a097dc7528eaf9fc5fb3f3d419ec515f4f3095b6d26d5",
     "assets/DesertBackdrop-CHrkGDe6.css": "5e9b58b2f2949318ce374b0e0f441f02c28b1c402511e094218677473a218733",
-    "assets/DesertBackdrop-Dh4G-y95.js": "78652eb65c0d435d6adfcc5553662847fb918fcf56ea0e5be7f4297484457635",
-    "assets/SandField-CzR9Odo2.css": "b219ffb4c573590afff7e50a1d589e52c59964fe04f1f4eac4b3c246fefeacea",
-    "assets/SandField-DJjBL65X.js": "9f3d4155fcb2f2820a8ad4cd028c3ff28c660ff50381134da9d5aac888e34f9e",
+    "assets/SandField-BCfyFeBK.css": "1dc66d4dd3216fc586bd2f7dbe2734eb4e65d7333e1155e17fa78696d937a394",
+    "assets/SandField-D1izusBW.js": "5ed69f01e66b2d12251119b7f0ea39134d9bb67830eab4a5234a7b2cb3b903bb",
     "assets/armillary-dial.webp": "746220a4b6cadf99373ea962e9ce0d9513b6d55bfc4ef5dfabbec105935b73e7",
     "assets/desert-dunes-mGHDxXlb.svg": "3bad35c13c1f07f62103a49bf43d75f530f72404aaa88752bb2c8d94caf9de50",
-    "assets/index-DmYHejse.js": "f7af12af9d635df5088b444828ce07086aae74585baf81fd41040444a75e0d45",
-    "assets/index-DprdZF4U.css": "7065c135947bf7dc6edfe455f37f7361d6cf344055fd7860fbe747675a517330",
+    "assets/index-BJK-uNsv.css": "4b8fa950c0933ebfacb383d16ee63bf10d31e4f1a4f9f6dd746a438bd60d54bb",
+    "assets/index-UEv78p8M.js": "daa6a063903611b52937cbe183498d260943817d0b616deb4f524af7f71b4b85",
     "assets/materials/basalt-color.webp": "6b6c3011d6a6b5d65b26aacffb79d0ad36ca6857c75a2b17a72fbe16f6bc966e",
     "assets/materials/basalt-normal.webp": "49e4cc5c81f7ac2fa7e03e73e7fc2b087d0f164235d99edf6d2dfcd90931c28b",
     "assets/materials/basalt-orm.webp": "2879c918b01936a54650c654f937d28b7724c7b634700c42fe74bd66dae0a727",
@@ -391,6 +809,6 @@
     "assets/materials/sand-orm.webp": "7e2c8609f395ec7f0d647f3fa659e3294ce1b3503c6296d5addaed524b0dcbf7",
     "assets/portal-relief.glb": "0ac16192f8d2fd4f4c5d405a152c499fce40fc77def9a2c309a650d55105b6b3",
     "assets/sky.webp": "58b3a411e32f67b6f83e9c758440cc112db1d1661d6e7ef9746722763ece626b",
-    "index.html": "6c61021cdfee933afd747dca6767d847e0e4caa3c511ba621959c5475c6273c6"
+    "index.html": "93e05bfbe10c2b4b1df1467a257328ec5d4d635cf09d12c73eecd5c7f3388c35"
   }
 }
