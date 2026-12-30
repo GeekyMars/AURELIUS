@@ -1,6 +1,6 @@
 {
   "name": "aurelius-reborn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/data/*.test.mjs && node tests/qa/static.mjs",
+    "test": "node --experimental-strip-types --test tests/data/*.test.mjs tests/atmosphere/*.test.mjs && node tests/qa/static.mjs",
     "test:qa": "node tests/qa/static.mjs"
   },
   "engines": {

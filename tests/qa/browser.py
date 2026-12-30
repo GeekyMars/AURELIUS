@@ -38,7 +38,134 @@ def pages():
                 thr.join(5)
 
 
-INSTRUMENT = """() => {window.__qaDraws=0;window.__qaContexts=0; const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){const g=orig.call(this,k,...a); if(g && (k==='webgl'||k==='webgl2') && !g.__qaTracked){g.__qaTracked=true;window.__qaContexts++; for(const s of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){const f=g[s];if(f)g[s]=function(...x){window.__qaDraws++;return f.apply(this,x)}}}return g;}; }"""
+# Track *actual* drawing methods, without changing application effects or CSP.
+INSTRUMENT = """() => {
+ window.__qaDraws=0;window.__qaContexts=0;window.__qaPaints=0;window.__qaClears=0;window.__qa2D=0;
+ const orig=HTMLCanvasElement.prototype.getContext;
+ HTMLCanvasElement.prototype.getContext=function(k,...a){const g=orig.call(this,k,...a);
+  if(g&&(k==='webgl'||k==='webgl2')&&!g.__qaTracked){g.__qaTracked=true;window.__qaContexts++; for(const s of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){const f=g[s];if(f)g[s]=function(...x){window.__qaDraws++;return f.apply(this,x)}}}
+  if(g&&k==='2d'&&!g.__qaTracked){g.__qaTracked=true;window.__qa2D++;for(const s of ['fillRect','fill','stroke','drawImage','clearRect']){const f=g[s];if(f)g[s]=function(...x){if(s==='clearRect')window.__qaClears++;else window.__qaPaints++;return f.apply(this,x)}}}
+  return g;
+ };
+}"""
+
+ROUTES = [
+    "overview",
+    "tasks",
+    "dot-tasks",
+    "projects",
+    "planner",
+    "mcp",
+    "events",
+    "chats",
+    "device",
+]
+SAND = 'canvas[data-testid="sand-field"]'
+BACK = ".arb-desert-backdrop"
+HEAVY = re.compile(
+    r"(?:/assets/(?:art|textures|materials|scene|cinema|sky|armillary|sandfield|desert|dune)|\.(?:glb|gltf|hdr|ktx2|wasm)\b)",
+    re.I,
+)
+THREE = re.compile(
+    r"(?:/assets/(?:materials|cinemascene|armillary)|\.(?:glb|gltf|hdr|ktx2|wasm)\b)",
+    re.I,
+)
+
+
+def route(pg, section):
+    pg.evaluate('(r)=>location.hash="/"+r', section)
+    expect(pg.locator(f'nav a[href="#/{section}"]')).to_have_attribute(
+        "aria-current", "page"
+    )
+    assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), section
+
+
+def poll(pg, probe, description, timeout=16):
+    until = time.monotonic() + timeout
+    while time.monotonic() < until:
+        val = probe()
+        if val:
+            return val
+        pg.wait_for_timeout(120)
+    raise AssertionError(f"Timed out: {description}")
+
+
+def canvas_state(pg, sand):
+    return sand.evaluate(
+        "el=>({w:el.width,h:el.height,rect:[el.getBoundingClientRect().width,el.getBoundingClientRect().height],data:{...el.dataset},hash:el.toDataURL(),hit:getComputedStyle(el).pointerEvents})"
+    )
+
+
+def numeric(ds, name):
+    value = ds.get(name)
+    assert value is not None, f"Missing sand diagnostic {name}: {ds}"
+    return float(value)
+
+
+def collision_sample(pg, sand):
+    ds = sand.evaluate("el=>({...el.dataset})")
+    keys = ["surfaces", "impacts", "deposits", "settled"]
+    if not all(key in ds for key in keys):
+        return None
+    result = {k: numeric(ds, k) for k in keys}
+    if min(result.values()) <= 0:
+        return None
+    # Independently inspect real alpha pixels adjacent to *actual* visible card edges.
+    # The simulation also reports real impacts and live deposited grains; pixel
+    # count alone would incorrectly pass an unrelated decorative solid wash.
+    result["pixels_near_surface"] = sand.evaluate("""el=>{
+       const ctx=el.getContext('2d');const r=el.getBoundingClientRect();const sx=el.width/r.width,sy=el.height/r.height;let n=0;
+       for(const item of document.querySelectorAll('[data-sand-surface]')){
+         const q=item.getBoundingClientRect();const top=q.top-r.top,w0=Math.max(0,q.left-r.left),w1=Math.min(r.width,q.right-r.left);
+         if(top<0||top>=r.height||w1-w0<4)continue;
+         const x=Math.floor(w0*sx),y=Math.floor(Math.max(0,top-5)*sy),w=Math.min(el.width-x,Math.floor((w1-w0)*sx)),h=Math.min(el.height-y,Math.ceil(11*sy));
+         if(w<1||h<1)continue;const d=ctx.getImageData(x,y,w,h).data;
+         for(let i=3;i<d.length;i+=4) if(d[i]>14)n++;
+       }return n;
+    }""")
+    return result if result["pixels_near_surface"] > 0 else None
+
+
+def screenshot(pg, file):
+    data = pg.screenshot(path=str(file), timeout=45000)
+    return metric(data)[0]
+
+
+def ensure_on(pg, sw):
+    if sw.get_attribute("aria-checked") == "false":
+        sw.click()
+    expect(sw).to_have_attribute("aria-checked", "true")
+    expect(pg.locator(BACK)).to_be_visible(timeout=20000)
+    # Dust must be a viewport-sized canvas; passive compositing cannot intercept UI.
+    sand = pg.locator(SAND).first
+    expect(sand).to_be_visible(timeout=20000)
+    assert sand.evaluate("el=>getComputedStyle(el).pointerEvents==='none'")
+    return sand
+
+
+def show_ui_document(pg, info, checks, out, sw):
+    route(pg, "overview")
+    pg.evaluate("scrollTo(0,0)")
+    sand = ensure_on(pg, sw)
+    pg.wait_for_timeout(600)
+    state = canvas_state(pg, sand)
+    assert (
+        state["w"] > 0
+        and state["h"] > 0
+        and state["rect"][0] >= info["viewport"][0] - 3
+        and state["rect"][1] >= info["viewport"][1] - 3
+    ), state
+    assert (
+        pg.evaluate("window.__qaContexts") == 0
+    ), "WebGL created before opening immersive scene"
+    assert pg.evaluate(
+        "document.querySelector('.ar-dash').getBoundingClientRect().width>0"
+    )
+    pg.screenshot(path=str(out / f"{info['profile']}-desert.png"), timeout=30000)
+    checks.append(
+        "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON"
+    )
+    return sand
 
 
 def metric(im):
@@ -127,32 +254,36 @@ def run(browser, url, profile, out):
         sw = pg.get_by_role("switch", name="Кинорежим")
         expect(sw).to_have_attribute("aria-checked", "false")
         assert pg.locator("canvas").count() == 0
-        eager = [
-            u
-            for u in requests
-            if re.search(
-                r"(?:/assets/(?:art|textures|materials|scene|cinema|sky|armillary)|\.(?:glb|gltf|hdr|ktx2|wasm)\b)",
-                urlsplit(u).path,
-                re.I,
-            )
-        ]
+        eager = [u for u in requests if HEAVY.search(urlsplit(u).path)]
         assert not eager, eager
         assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         checks.append(
             "ordinary entry: no canvas, no scene requests, toggle off, no overflow"
         )
         pg.screenshot(path=str(out / f"{profile}-ordinary.png"))
+        sand = show_ui_document(pg, info, checks, out, sw)
+        forbid_early = [u for u in requests if THREE.search(urlsplit(u).path)]
+        assert not forbid_early, forbid_early
         if profile == "desktop":
             # Use the app's public hash routes, not private store APIs.
             pg.evaluate("location.hash='tasks'")
             add = pg.get_by_role("button", name="Добавить задачу", exact=True)
+            add.scroll_into_view_if_needed()
+            assert add.evaluate(
+                "el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"
+            ), "overlay blocks button hit testing"
             add.click()
-            pg.get_by_label("Название задачи", exact=True).fill(FIXTURE)
+            taskinput = pg.get_by_label("Название задачи", exact=True)
+            taskinput.click()
+            expect(taskinput).to_be_focused()
+            taskinput.fill(FIXTURE)
             pg.get_by_role("button", name="Сохранить", exact=True).click()
             expect(
                 pg.get_by_text("Задача создана. Сохранено в браузере.", exact=True)
             ).to_be_visible()
             pg.reload(wait_until="networkidle")
+            expect(sw).to_have_attribute("aria-checked", "false")
+            sand = ensure_on(pg, sw)
             expect(pg.get_by_text(FIXTURE, exact=True)).to_be_visible()
             newer = FIXTURE + " II"
             pg.get_by_role("button", name="Изменить: " + FIXTURE).click()
@@ -165,6 +296,7 @@ def run(browser, url, profile, out):
                 pg.get_by_text("Статус обновлён. Сохранено в браузере.", exact=True)
             ).to_be_visible()
             pg.reload(wait_until="networkidle")
+            sand = ensure_on(pg, sw)
             expect(cb).to_have_attribute("aria-checked", "true")
             pg.evaluate("location.hash='device'")
             expect(pg.get_by_role("button", name="Импорт JSON")).to_be_visible()
@@ -251,124 +383,219 @@ def run(browser, url, profile, out):
                 ), section
             pg.evaluate("location.hash='overview'")
             checks.append("all 9 direct hash routes render without overflow")
-        sw.click()
-        expect(sw).to_have_attribute("aria-checked", "true")
-        canvas = pg.locator("canvas").first
+        route(pg, "overview")
+        pg.evaluate("scrollTo(0,0)")
+        sand = ensure_on(pg, sw)
+        pg.wait_for_timeout(500)
+        # Old scene remains independent. Assert the *only* canvas belongs to sand.
+        assert pg.locator("canvas").count() == 1
+        assert pg.evaluate("window.__qaContexts") == 0
+        assert not [u for u in requests if THREE.search(urlsplit(u).path)]
+        s0 = canvas_state(pg, sand)
+        p0 = pg.evaluate("window.__qaPaints")
+        pg.wait_for_timeout(900)
+        s1 = canvas_state(pg, sand)
+        p1 = pg.evaluate("window.__qaPaints")
+        info["sand_stats_start"] = s0["data"]
+        info["sand_stats_end"] = s1["data"]
+        if reduced:
+            assert s0["hash"] == s1["hash"] and p1 == p0, (
+                s0["data"],
+                s1["data"],
+                p0,
+                p1,
+            )
+            assert pg.locator(".ar-sand-haze").evaluate(
+                "el=>getComputedStyle(el).animationName==='none'||getComputedStyle(el).animationPlayState==='paused'"
+            )
+            checks.append(
+                "reduced motion: static haze and sand framebuffer with zero new painting"
+            )
+        else:
+            assert s0["hash"] != s1["hash"] and p1 > p0, "sand canvas did not animate"
+            checks.append("actual 2D canvas bytes and draw-call counters change")
+            # A real particle must hit and leave a deposit; use engine counters,
+            # then compare screen pixels and controls under the rendered overlay.
+            samples = poll(
+                pg,
+                lambda: collision_sample(pg, sand),
+                "actual card-surface hit and deposited grains",
+                30,
+            )
+            info["sand_collision_sample"] = samples
+            screenshot(pg, out / f"{profile}-sand-collisions.png")
+            checks.append(
+                "real particles hit and leave visible deposits on marked surfaces"
+            )
+            # Quality is chosen explicitly; phone defaults to the same high setting.
+            qctl = pg.get_by_label("Качество сцены", exact=True)
+            assert qctl.input_value() == "high"
+            high = numeric(sand.evaluate("el=>({...el.dataset})"), "particles")
+            qctl.select_option("low")
+            low = poll(
+                pg,
+                lambda: (lambda n: n if n < high else None)(
+                    float(sand.get_attribute("data-particles") or high)
+                ),
+                "low quality reduces particle count",
+            )
+            qctl.select_option("high")
+            poll(
+                pg,
+                lambda: (float(sand.get_attribute("data-particles") or 0)) >= high,
+                "restore high quality",
+            )
+            info["particle_counts"] = {"high": high, "low": low}
+            checks.append(
+                "equal default high on desktop and phone; quality lowers particle count only at explicit selection"
+            )
+            for k in ROUTES:
+                route(pg, k)
+                expect(pg.locator(BACK)).to_be_visible()
+                expect(sand).to_be_visible()
+                assert pg.evaluate("window.__qaContexts") == 0
+            route(pg, "tasks")
+            pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
+            pg.wait_for_timeout(350)
+            scroll_y = pg.evaluate("scrollY")
+            assert scroll_y > 0, "route does not exercise scroll"
+            scroll_state = canvas_state(pg, sand)
+            assert scroll_state["rect"][1] >= info["viewport"][1] - 3
+            sc = pg.locator(SAND).first
+            assert sc.evaluate(
+                "el=>Math.abs(el.getBoundingClientRect().top)<2"
+            ), "sand drifts with scroll"
+            info["post_scroll_collision_sample"] = poll(
+                pg,
+                lambda: collision_sample(pg, sand),
+                "new surfaces have actual dust deposits after scrolling",
+                20,
+            )
+            screenshot(pg, out / f"{profile}-desert-scroll.png")
+            pg.mouse.move(width * 0.8, height * 0.35)
+            pg.mouse.move(width * 0.3, height * 0.45, steps=6)
+            pg.wait_for_timeout(250)
+            pg.set_viewport_size({"width": width + 35, "height": height - 36})
+            pg.wait_for_timeout(500)
+            rs = canvas_state(pg, sand)
+            assert (
+                abs(rs["rect"][0] - (width + 35)) < 3
+                and abs(rs["rect"][1] - (height - 36)) < 3
+            ), rs["rect"]
+            pg.set_viewport_size({"width": width, "height": height})
+            pg.evaluate("scrollTo(0,0)")
+            checks.append(
+                "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored"
+            )
+            pg.evaluate(
+                "Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"
+            )
+            pg.wait_for_timeout(400)
+            h0 = pg.evaluate("window.__qaPaints")
+            pg.wait_for_timeout(650)
+            assert (
+                pg.evaluate("window.__qaPaints") == h0
+            ), "hidden page still paints dust"
+            # Inactive overlay must be unmounted or explicitly paused.
+            assert not pg.locator(".ar-sand-haze").count() or pg.locator(
+                ".ar-sand-haze"
+            ).evaluate("el=>getComputedStyle(el).animationPlayState==='paused'")
+            pg.evaluate(
+                "delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))"
+            )
+            poll(
+                pg,
+                lambda: pg.evaluate("window.__qaPaints") > h0,
+                "dust resumes after visibility signal",
+            )
+            checks.append("hidden page pauses canvas; resume on visibility")
+        route(pg, "overview")
+        pg.evaluate("scrollTo(0,0)")
+        pg.wait_for_timeout(250)
+        screenshot(pg, out / f"{profile}-desert-final.png")
+        openbtn = pg.get_by_role("button", name="Развернуть сцену")
+        openbtn.click()
+        dialog = pg.get_by_role("dialog", name="Обсерватория")
+        expect(dialog).to_be_visible()
         if fallback:
             expect(pg.get_by_text(re.compile("Режим без WebGL"))).to_be_visible(
                 timeout=25000
             )
             assert pg.evaluate("window.__qaContexts") == 0
-            sw.click()
-            expect(sw).to_have_attribute("aria-checked", "false")
-            checks.append("WebGL unavailable: recover ordinary interface")
-            return info
-        expect(canvas).to_be_visible(timeout=30000)
-        wait_draws(pg, 5)
-        expect(pg.locator('.arb-stage[data-ready="true"]')).to_be_visible(timeout=30000)
-        pg.wait_for_timeout(1600)
-        assert pg.get_by_label("Качество сцены", exact=True).input_value() == "high"
-        a, std = shot(canvas, out / f"{profile}-scene.png")
-        assert std > 5, f"canvas near-uniform (sd={std})"
-        d0 = pg.evaluate("window.__qaDraws")
-        pg.wait_for_timeout(900)
-        b, _ = shot(canvas, out / f"{profile}-scene-next.png")
-        d1 = pg.evaluate("window.__qaDraws")
-        info.update(
-            {
-                "pixel_stddev": std,
-                "frame_difference": changes(a, b),
-                "additional_draw_calls": d1 - d0,
-            }
-        )
-        checks.append("true WebGL draws, nonuniform rendered canvas")
-        if reduced:
-            pg.wait_for_timeout(1400)
-            cd0 = pg.evaluate("window.__qaDraws")
-            sa, _ = shot(canvas, out / "reduced-still-a.png")
-            pg.wait_for_timeout(800)
-            sb, _ = shot(canvas, out / "reduced-still-b.png")
-            cd1 = pg.evaluate("window.__qaDraws")
-            info["settled_draw_delta"] = cd1 - cd0
-            info["settled_pixel_diff"] = changes(sa, sb)
-            assert cd1 == cd0 and changes(sa, sb) == 0, info
             checks.append(
-                "reduced motion: identical settled frames, zero new draw calls"
+                "optional 3D unavailable: static fallback, full-page 2D otherwise usable"
             )
-            pg.get_by_role(
-                "region", name="Интерактивная трёхмерная обсерватория"
-            ).focus()
-            pg.keyboard.press("ArrowRight")
-            pg.keyboard.press("ArrowRight")
-            pg.wait_for_timeout(500)
-            sk, _ = shot(canvas, out / "reduced-keyboard-right.png")
-            assert (
-                changes(sk, sb) > 0.1
-            ), "scene camera ignored intentional keyboard input"
-            pg.keyboard.press("Home")
-            poses = {}
-            for key in [
-                "overview",
-                "tasks",
-                "dot-tasks",
-                "projects",
-                "planner",
-                "mcp",
-                "events",
-                "chats",
-                "device",
-            ]:
-                pg.evaluate("(s)=>location.hash=s", key)
-                pg.wait_for_timeout(160)
-                sampled, _ = shot(canvas, out / f"reduced-view-{key}.png")
-                poses[key] = hashlib.sha256(sampled.tobytes()).hexdigest()
-            assert len(set(poses.values())) == 9, poses
-            info["distinct_static_section_poses"] = len(set(poses.values()))
-            checks.append("nine sections give nine distinct stationary camera views")
-            pg.evaluate("location.hash='overview'")
-            checks.append(
-                "manual camera movement changes static reduced-motion composition"
+        else:
+            canvas = dialog.locator("canvas").first
+            expect(canvas).to_be_visible(timeout=30000)
+            wait_draws(pg, 5)
+            expect(pg.locator('.arb-stage[data-ready="true"]')).to_be_visible(
+                timeout=30000
             )
-        if not reduced:
-            assert d1 > d0, "scene never draws another frame"
-            assert changes(a, b) > 0.01, "rendered frame is static"
-            checks.append("visually distinct animated frames")
-            pg.evaluate(
-                "Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"
+            pg.wait_for_timeout(1600)
+            a, std = shot(canvas, out / f"{profile}-scene.png")
+            assert std > 5, f"optional 3D canvas near-uniform (sd={std})"
+            d0 = pg.evaluate("window.__qaDraws")
+            p0 = pg.evaluate("window.__qaPaints")
+            pg.wait_for_timeout(900)
+            b, _ = shot(canvas, out / f"{profile}-scene-next.png")
+            d1 = pg.evaluate("window.__qaDraws")
+            p1 = pg.evaluate("window.__qaPaints")
+            info.update(
+                {
+                    "3d_pixel_stddev": std,
+                    "3d_frame_difference": changes(a, b),
+                    "3d_additional_draw_calls": d1 - d0,
+                }
             )
-            pg.wait_for_timeout(450)
-            h0 = pg.evaluate("window.__qaDraws")
-            pg.wait_for_timeout(650)
-            assert (
-                pg.evaluate("window.__qaDraws") == h0
-            ), "draws continue after hidden signal"
-            pg.evaluate(
-                "delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))"
-            )
-            wait_draws(pg, h0)
-            checks.append(
-                "hidden visibility signal stops GPU draws and resumes on return"
-            )
-            pg.evaluate("location.hash='projects'")
-            pg.wait_for_timeout(800)
-            c, _ = shot(canvas, out / f"{profile}-projects.png")
-            info["section_pixel_difference"] = changes(b, c)
-            pg.evaluate("location.hash='overview'")
-        openbtn = pg.get_by_role("button", name="Развернуть сцену")
-        openbtn.click()
-        dialog = pg.get_by_role("dialog", name="Обсерватория")
-        expect(dialog).to_be_visible()
+            assert p0 == p1, "2D overlay continues painting behind 3D immersive scene"
+            if reduced:
+                assert (
+                    d1 == d0 and changes(a, b) == 0
+                ), "reduced 3D keeps drawing/animating"
+                pg.get_by_role(
+                    "region", name="Интерактивная трёхмерная обсерватория"
+                ).focus()
+                pg.keyboard.press("ArrowRight")
+                pg.keyboard.press("ArrowRight")
+                pg.wait_for_timeout(450)
+                sk, _ = shot(canvas, out / "reduced-keyboard-right.png")
+                assert changes(sk, b) > 0.1, "3D keyboard camera does not move"
+                checks.append(
+                    "optional 3D reduced-motion: static draws and intentional keyboard rotation"
+                )
+            else:
+                assert d1 > d0 and changes(a, b) > 0.01, "optional 3D not moving"
+                checks.append(
+                    "optional 3D true WebGL moving frames, 2D inactive behind modal"
+                )
         pg.keyboard.press("Escape")
         expect(dialog).to_have_count(0)
         expect(openbtn).to_be_focused()
-        checks.append("immersive dialog, Escape and focus return")
+        expect(pg.locator(BACK)).to_be_visible()
+        sand = pg.locator(SAND).first
+        expect(sand).to_be_visible()
+        pg.wait_for_timeout(400)
+        assert pg.locator("canvas").count() == 1
+        g0 = pg.evaluate("window.__qaDraws")
+        pg.wait_for_timeout(450)
+        assert pg.evaluate("window.__qaDraws") == g0, "GL draws after modal closed"
+        if not reduced:
+            paint0 = pg.evaluate("window.__qaPaints")
+            poll(pg, lambda: pg.evaluate("window.__qaPaints") > paint0, "dust resumed")
+        checks.append("Escape returns focus, unmounts 3D, restores desert")
         sw.click()
         expect(sw).to_have_attribute("aria-checked", "false")
         expect(pg.locator("canvas")).to_have_count(0)
-        old = pg.evaluate("window.__qaDraws")
-        pg.wait_for_timeout(350)
-        assert pg.evaluate("window.__qaDraws") == old
-        checks.append("switch off unmounts renderer and stops GL draws")
+        expect(pg.locator(BACK)).to_have_count(0)
+        g0 = pg.evaluate("window.__qaDraws")
+        p0 = pg.evaluate("window.__qaPaints")
+        pg.wait_for_timeout(500)
+        assert (
+            pg.evaluate("window.__qaDraws") == g0
+            and pg.evaluate("window.__qaPaints") == p0
+        ), "drawing continues in ordinary mode"
+        checks.append("OFF removes ambient layers and stops CPU/GL drawing")
         pg.reload(wait_until="networkidle")
         expect(sw).to_have_attribute("aria-checked", "false")
         assert pg.locator("canvas").count() == 0

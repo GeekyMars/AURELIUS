@@ -129,7 +129,7 @@ function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
     <>
       <div className="ar-metrics">
         {metrics.map(([key, icon, label, n]) => (
-          <button key={key} onClick={() => onSection(key)}>
+          <button key={key} data-sand-surface="" onClick={() => onSection(key)}>
             <span>
               <Sigil kind={icon} size={17} />
               {label}
@@ -140,7 +140,7 @@ function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
         ))}
       </div>
       <div className="ar-overview-grid">
-        <article className="ar-atlas">
+        <article className="ar-atlas" data-sand-surface="">
           <AtlasMap />
           <div className="ar-atlas-caption">
             <span className="ar-folio">ATLAS · FIG 01</span>
@@ -153,7 +153,7 @@ function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
             </Goto>
           </div>
         </article>
-        <div className="ar-register">
+        <div className="ar-register" data-sand-surface="">
           <VHead label="В фокусе">
             <Goto to="tasks" onSection={onSection}>
               Все задачи
@@ -179,7 +179,7 @@ function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
           )}
         </div>
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Последние события">
           <Goto to="events" onSection={onSection}>
             Журнал
@@ -365,7 +365,7 @@ function Tasks({ store }: { store: Store }) {
           {msg}
         </p>
       )}
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label={"Список задач · " + rows.length} />
         {rows.length ? (
           rows.map((t) => (
@@ -495,7 +495,7 @@ function DotTasks({ data }: { data: Data }) {
       <div className="ar-tools">
         <Search value={q} set={setQ} placeholder="Найти задачу Дота" />
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Контроль выполнения" />
         {rows.map((t) => (
           <div key={t.id} className="ar-dot-row">
@@ -554,7 +554,7 @@ function Projects({ data }: { data: Data }) {
       </div>
       <div className="ar-projects">
         {rows.map((p, i) => (
-          <article key={p.id} className="ar-project">
+          <article key={p.id} className="ar-project" data-sand-surface="">
             <div className="ar-project-index">
               <Sigil kind="projects" size={23} />
               <span>EXP / {String(i + 1).padStart(2, "0")}</span>
@@ -623,7 +623,7 @@ function Planner({ data }: { data: Data }) {
   };
   return (
     <div className="ar-plan-layout">
-      <div className="ar-register ar-calendar">
+      <div className="ar-register ar-calendar" data-sand-surface="">
         <VHead
           label={base.toLocaleDateString("ru-RU", {
             month: "long",
@@ -669,7 +669,7 @@ function Planner({ data }: { data: Data }) {
           })}
         </div>
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label={shortDate(selected)} />
         {entries
           .filter((x) => x.date === selected)
@@ -716,7 +716,7 @@ function Connections({ data }: { data: Data }) {
           </select>
         </label>
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Реестр подключений" />
         {rows.map((m) => (
           <div key={m.id} className="ar-record">
@@ -752,7 +752,7 @@ function Events({ data }: { data: Data }) {
       <div className="ar-tools">
         <Search value={q} set={setQ} placeholder="Найти событие" />
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Журнал станции" />
         {rows.map((e) => (
           <article key={e.id} className="ar-timeline">
@@ -789,7 +789,7 @@ function Chats({ data }: { data: Data }) {
       <div className="ar-tools">
         <Search value={q} set={setQ} placeholder="Найти сессию" />
       </div>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Архив сессий" />
         {rows.map((c) => (
           <article key={c.id} className="ar-chat">
@@ -876,7 +876,7 @@ function Device({ store }: { store: Store }) {
   };
   return (
     <>
-      <div className="ar-register">
+      <div className="ar-register" data-sand-surface="">
         <VHead label="Паспорт устройства" />
         {items.map(([a, b]) => (
           <div key={a} className="ar-kv">
@@ -889,7 +889,7 @@ function Device({ store }: { store: Store }) {
         Используем только обычные сведения браузера. Мы не вычисляем цифровой
         отпечаток устройства.
       </p>
-      <div className="ar-register ar-transfer">
+      <div className="ar-register ar-transfer" data-sand-surface="">
         <VHead label="Личные данные" />
         <p>
           Импорт заменяет содержимое этой панели. Файл остаётся в браузере, но

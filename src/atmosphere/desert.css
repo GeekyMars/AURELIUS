@@ -1,0 +1,54 @@
+/*
+ * Ember Meridian — sunset after the storm. Static art is a separate, lazily mounted viewport layer;
+ * the independent sand renderer supplies motion. The backdrop has no hitbox
+ * and does not change document layout or require a continuous repaint.
+ */
+.arb-shell[data-cinema='on'] .arb-desert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: #020101;
+}
+.arb-shell[data-cinema='on'] .arb-desert-strata {
+  position: absolute;
+  inset: 0;
+  background-image: url('./desert-dunes.svg');
+  background-size: cover;
+  background-position: 62% 50%;
+  background-repeat: no-repeat;
+}
+.arb-shell[data-cinema='on'] .arb-desert-strata::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.29), transparent 49%, transparent 82%, rgba(0,0,0,.13)),
+    radial-gradient(ellipse at 63% 51%, transparent 24%, rgba(0,0,0,.14) 68%, rgba(0,0,0,.34) 100%);
+}
+.arb-shell[data-cinema='on'] .arb-desert-grain {
+  position: absolute;
+  inset: 0;
+  opacity: .18;
+  mix-blend-mode: soft-light;
+  /* Small, static stitched procedural grain tile: no downloaded raster/texture. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' seed='27' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+@media (max-aspect-ratio: 5/7) {
+  .arb-shell[data-cinema='on'] .arb-desert-strata {
+    /* Keep the solar glow and central dune saddle in the portrait crop. */
+    background-position: 63% 50%;
+  }
+  .arb-shell[data-cinema='on'] .arb-desert-strata::after {
+    background: linear-gradient(90deg, rgba(0,0,0,.22), transparent 47%, rgba(0,0,0,.10));
+  }
+}
+@media (forced-colors: active) {
+  .arb-shell[data-cinema='on'] .arb-desert-backdrop {
+    display: none;
+  }
+}

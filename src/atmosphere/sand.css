@@ -1,0 +1,18 @@
+/* Backdrop art is independent of this foreground haze and real grains. */
+.ar-sand-field,.ar-sand-field *{pointer-events:none!important;user-select:none;}
+.ar-sand-field{position:fixed;inset:0;z-index:80;overflow:hidden;isolation:isolate;contain:strict;}
+.ar-sand-haze{position:absolute;inset:-12% -25%;opacity:.68;background:
+ /* Warm A+B grade: broad feathered copper wisps above the dark cards,
+    carried on one transform/opacity layer (no animated blur or masks). */
+ radial-gradient(ellipse 44% 8% at 15% 40%,rgba(228,132,52,.20),transparent 91%),
+ radial-gradient(ellipse 42% 13% at 69% 67%,rgba(244,145,62,.17),transparent 94%),
+ radial-gradient(ellipse 28% 6% at 45% 85%,rgba(255,172,78,.18),transparent 93%),
+ radial-gradient(ellipse 44% 20% at 98% 43%,rgba(214,111,46,.14),transparent 82%),
+ linear-gradient(168deg,transparent 58%,rgba(205,105,39,.065) 81%,transparent 100%);
+ transform-origin:center;
+ animation:ar-dust-veil 21s ease-in-out infinite alternate;}
+@keyframes ar-dust-veil{from{transform:translate3d(-9%,1.4%,0) scaleY(.95);opacity:.50}to{transform:translate3d(9%,-1.4%,0) scaleY(1.05);opacity:.78}}
+.ar-sand-field[data-paused="true"] .ar-sand-haze{animation-play-state:paused;}
+.ar-sand-grains{position:absolute;inset:0;display:block;width:100%;height:100%;}
+@media (prefers-reduced-motion:reduce){.ar-sand-field,.ar-sand-field *{animation:none!important;transition:none!important;}}
+@media (forced-colors:active){.ar-sand-field{display:none;}}

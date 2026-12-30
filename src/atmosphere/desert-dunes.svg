@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Ember Meridian — sunset after the storm</title>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#020101"/>
+      <stop offset=".18" stop-color="#210a05"/>
+      <stop offset=".34" stop-color="#55200b"/>
+      <stop offset=".44" stop-color="#b84a13"/>
+      <stop offset=".51" stop-color="#e06b24"/>
+      <stop offset=".57" stop-color="#8e2c0f"/>
+      <stop offset=".71" stop-color="#250b07"/>
+      <stop offset="1" stop-color="#020101"/>
+    </linearGradient>
+    <radialGradient id="ember" cx=".62" cy=".45" r=".55" gradientTransform="matrix(1 0 0 .58 0 .19)">
+      <stop stop-color="#ffac46" stop-opacity=".85"/>
+      <stop offset=".17" stop-color="#f5862d" stop-opacity=".74"/>
+      <stop offset=".46" stop-color="#cf4912" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#651c0a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="eclipse" cx=".5" cy=".57" r=".72">
+      <stop stop-color="#f6af65"/>
+      <stop offset=".72" stop-color="#dc691f"/>
+      <stop offset="1" stop-color="#ad3811"/>
+    </radialGradient>
+    <linearGradient id="far" x1=".2" y1=".1" x2=".8" y2="1">
+      <stop stop-color="#48190e"/>
+      <stop offset=".44" stop-color="#5a1b0c"/>
+      <stop offset="1" stop-color="#180806"/>
+    </linearGradient>
+    <linearGradient id="far2" x1="0" y1="0" x2=".05" y2="1">
+      <stop stop-color="#943511"/>
+      <stop offset=".18" stop-color="#64220d"/>
+      <stop offset=".55" stop-color="#210a06"/>
+      <stop offset="1" stop-color="#080403"/>
+    </linearGradient>
+    <linearGradient id="middle" x1=".73" y1="0" x2=".28" y2=".84">
+      <stop stop-color="#ce6327"/>
+      <stop offset=".14" stop-color="#993a12"/>
+      <stop offset=".38" stop-color="#3c130a"/>
+      <stop offset=".75" stop-color="#110604"/>
+      <stop offset="1" stop-color="#040201"/>
+    </linearGradient>
+    <linearGradient id="middleShadow" x1="0" y1=".1" x2=".75" y2=".9">
+      <stop stop-color="#351109"/>
+      <stop offset=".17" stop-color="#210906"/>
+      <stop offset=".57" stop-color="#0d0504"/>
+      <stop offset="1" stop-color="#030202"/>
+    </linearGradient>
+    <linearGradient id="front" x1=".65" y1=".05" x2=".3" y2=".82">
+      <stop stop-color="#ab4218"/>
+      <stop offset=".18" stop-color="#63200b"/>
+      <stop offset=".44" stop-color="#210b06"/>
+      <stop offset=".77" stop-color="#080302"/>
+      <stop offset="1" stop-color="#020101"/>
+    </linearGradient>
+    <linearGradient id="foreLeft" x1=".4" y1="0" x2=".67" y2=".8">
+      <stop stop-color="#66220d"/>
+      <stop offset=".2" stop-color="#2c0b07"/>
+      <stop offset=".45" stop-color="#0c0403"/>
+      <stop offset="1" stop-color="#010101"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2=".2">
+      <stop stop-color="#6b270f" stop-opacity=".05"/>
+      <stop offset=".38" stop-color="#f37c2c" stop-opacity=".48"/>
+      <stop offset=".7" stop-color="#ffb05a" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#60220c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shadowLine" x1="0" x2="1" y1=".1" y2=".6">
+      <stop stop-color="#a73d16" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#c95723" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#3d1207" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f7ad5d" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#f58b3a" stop-opacity=".72"/>
+      <stop offset=".65" stop-color="#cd581d" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#86300e" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="halo" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="35"/>
+    </filter>
+    <radialGradient id="vignette" cx=".58" cy=".42" r=".8">
+      <stop offset=".27" stop-color="#010101" stop-opacity="0"/>
+      <stop offset=".73" stop-color="#010101" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".86"/>
+    </radialGradient>
+    <!-- Localized light inside the settling dust, rather than a uniformly orange sky. -->
+    <radialGradient id="stormBloom">
+      <stop stop-color="#ffb452" stop-opacity=".81"/>
+      <stop offset=".21" stop-color="#ff8d35" stop-opacity=".71"/>
+      <stop offset=".51" stop-color="#e75a14" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#a8320d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="windWisp" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#db6023" stop-opacity="0"/>
+      <stop offset=".30" stop-color="#ee7d35" stop-opacity=".21"/>
+      <stop offset=".64" stop-color="#ffba6b" stop-opacity=".76"/>
+      <stop offset=".92" stop-color="#e97933" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#9e3b18" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="windBlur" x="-35%" y="-70%" width="170%" height="240%">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="windFine" x="-35%" y="-70%" width="170%" height="240%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <filter id="stormDust" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".005 .025" numOctaves="5" seed="41"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .50  0 0 0 0 .19  0 0 0 2.7 -1.32"/>
+    </filter>
+    <mask id="settlingWeather">
+      <ellipse cx="1065" cy="369" rx="760" ry="260" transform="rotate(-9 1065 369)" fill="white" filter="url(#windBlur)"/>
+    </mask>
+    <linearGradient id="topFade" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#000" stop-opacity=".72"/>
+      <stop offset=".3" stop-color="#000" stop-opacity=".26"/>
+      <stop offset=".53" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".46" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".71" stop-color="#000" stop-opacity=".20"/>
+      <stop offset=".93" stop-color="#000" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <clipPath id="upper"><path d="M0 500C155 449 326 469 449 461S628 433 742 448 938 448 1030 406 1244 380 1352 413 1530 460 1600 435V0H0Z"/></clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#ember)" style="mix-blend-mode:screen"/>
+  <!-- A storm has just passed. Its brightest dust cloud is concentrated near the sun. -->
+  <ellipse cx="1050" cy="341" rx="540" ry="356" fill="url(#stormBloom)" opacity=".88"/>
+  <g opacity=".30" mask="url(#settlingWeather)">
+    <path d="M0 0H1600V1000H0Z" filter="url(#stormDust)"/>
+  </g>
+  <!-- The sun stays discernible behind the wind, unlike the completely obscured storm. -->
+  <g clip-path="url(#upper)">
+    <circle cx="1020" cy="391" r="103" fill="#ff852c" opacity=".60" filter="url(#halo)"/>
+    <circle cx="1020" cy="391" r="76" fill="url(#eclipse)" opacity=".59"/>
+    <g fill="url(#windWisp)" filter="url(#windBlur)" opacity=".74">
+      <path d="M-50 467C348 194 605 370 855 293S1235 164 1680 229L1680 270C1310 230 1140 323 907 347S390 280-50 518Z"/>
+      <path d="M-80 528C295 359 421 446 641 425S1043 219 1403 270 1593 322 1680 336L1680 362C1500 319 1321 296 1128 353 961 402 813 479 635 472S281 440-80 580Z"/>
+    </g>
+    <g fill="#703015" opacity=".19">
+      <path d="M0 378C222 348 443 345 601 372S858 414 1051 368 1380 340 1600 352V359C1422 364 1330 354 1111 391S821 425 613 390 260 366 0 386Z"/>
+      <path d="M0 405C239 401 463 416 637 406S908 371 1064 385 1318 429 1600 388V403C1381 432 1288 407 1075 398S862 421 664 420 239 420 0 414Z" filter="url(#soft)"/>
+      <path d="M306 359C500 360 724 346 901 350S1191 359 1441 332C1269 362 1110 371 944 362S493 366 306 365Z"/>
+    </g>
+    <g fill="#ffd28b" opacity=".11">
+      <path d="M0 433C243 434 420 442 717 434S1159 436 1600 419L1600 423C1380 449 1160 446 808 448S210 444 0 438Z"/>
+      <path d="M300 393C522 389 730 399 880 390S1066 394 1332 371C1154 399 1073 405 911 400S561 394 300 397Z"/>
+    </g>
+  </g>
+  <path d="M-30 477C116 475 144 421 249 426C325 429 363 451 426 442S571 421 628 441 719 456 805 426 944 403 994 413 1098 451 1181 429 1301 390 1353 410 1513 462 1630 441V1005H-30Z" fill="url(#far)"/>
+  <path d="M-10 481C130 468 157 441 253 444 304 445 358 460 413 457S523 450 566 461 718 471 819 454 922 432 977 437 1083 465 1151 447 1240 433 1290 441 1466 478 1610 466V542H-10Z" fill="url(#mist)" opacity=".49" filter="url(#soft)"/>
+  <path d="M-20 518C131 495 258 464 340 490S471 560 581 540 763 493 880 484 1043 468 1155 493 1421 527 1620 487V1003H-20Z" fill="url(#far2)"/>
+  <path d="M-20 542C147 551 278 578 411 555S688 509 866 537 1130 503 1256 479 1450 473 1620 522V1005H-20Z" fill="url(#middle)"/>
+  <!-- Settling haze follows the saddle behind the next ridge. -->
+  <g fill="url(#windWisp)" filter="url(#windFine)" opacity=".63">
+    <path d="M-50 565C305 486 372 528 584 512S1006 414 1303 406 1539 436 1650 438C1423 430 1318 438 1133 465S814 563 563 540 252 532-50 593Z"/>
+    <path d="M-50 619C299 568 431 582 648 598S984 568 1134 510 1478 493 1660 490C1435 515 1331 516 1178 558 999 609 912 640 686 628S321 608-50 650Z"/>
+  </g>
+  <!-- The long, descending saddle receives the reflected orange sky. -->
+  <path d="M-20 602C125 577 263 565 397 568S792 584 921 548 1195 490 1287 482 1460 480 1620 521C1498 531 1349 536 1260 557S1028 624 879 657 478 688 274 665 76 648-20 662Z" fill="#060302" opacity=".28"/>
+  <path d="M-20 541C147 550 278 578 411 555S688 509 866 537 1130 503 1256 479 1450 473 1620 522" fill="none" stroke="url(#line)" stroke-width="1.8"/>
+  <g fill="none" stroke="url(#shadowLine)" stroke-width="1" opacity=".32">
+    <path d="M660 553C875 591 985 568 1124 534S1446 491 1600 537"/>
+    <path d="M671 561C842 604 1005 587 1137 550S1446 510 1600 553"/>
+    <path d="M672 572C849 622 1016 603 1160 566S1446 530 1600 569"/>
+    <path d="M686 585C849 642 1030 620 1174 582S1446 547 1600 581"/>
+    <path d="M684 600C858 662 1039 639 1207 597S1446 563 1600 596"/>
+  </g>
+  <path d="M-30 523C126 535 212 551 338 600 466 650 558 669 686 639 825 605 968 534 1124 545 1316 559 1402 612 1630 573V1005H-30Z" fill="url(#middleShadow)"/>
+  <path d="M-30 523C126 535 212 551 338 600 466 650 558 669 686 639 825 605 968 534 1124 545 1316 559 1402 612 1630 573" fill="none" stroke="#f08b35" stroke-width="1.2" stroke-opacity=".15"/>
+  <!-- A final veil above the flowing foreground dune; the silhouette remains black. -->
+  <path d="M60 688C337 592 612 640 923 580S1318 475 1640 510C1398 528 1197 571 1026 618 762 684 415 645 60 704Z"
+        fill="url(#windWisp)" filter="url(#windFine)" opacity=".33"/>
+  <!-- Large opposing foreground dunes frame the luminous opening. -->
+  <path d="M-30 804C173 759 369 706 565 705 769 704 950 648 1104 614 1316 567 1451 549 1630 604V1020H-30Z" fill="url(#front)"/>
+  <path d="M-20 803C173 759 369 706 565 705 769 704 950 648 1104 614 1316 567 1451 549 1610 600" fill="none" stroke="url(#line)" stroke-width="1.9" opacity=".75"/>
+  <path d="M502 705C749 734 977 713 1205 650 1395 598 1512 602 1630 633V1010H600Z" fill="#020101" opacity=".30"/>
+  <g stroke="url(#shadowLine)" fill="none" stroke-width="1" opacity=".4">
+    <path d="M650 718C815 718 996 667 1135 635S1428 576 1600 611"/>
+    <path d="M690 725C849 733 1028 679 1173 646S1455 587 1600 622"/>
+    <path d="M720 733C867 749 1054 693 1211 662S1470 608 1600 637"/>
+    <path d="M760 741C896 766 1076 711 1263 680S1505 626 1600 650"/>
+  </g>
+  <path d="M-30 646C89 620 207 621 317 675 478 755 581 808 804 799 1009 791 1192 839 1360 933 1435 975 1526 998 1630 1000V1020H-30Z" fill="url(#foreLeft)"/>
+  <path d="M-30 646C89 620 207 621 317 675 478 755 581 808 804 799 1009 791 1192 839 1360 933" fill="none" stroke="url(#line)" stroke-width="2" opacity=".5"/>
+  <path d="M-20 685C81 665 173 660 263 687 376 721 457 777 564 805 680 835 795 830 903 835" fill="none" stroke="#ac4820" stroke-opacity=".22" stroke-width="1.1"/>
+  <path d="M-20 693C81 674 173 668 259 695 368 729 444 784 556 814 659 841 779 839 876 844" fill="none" stroke="#ac4820" stroke-opacity=".12" stroke-width="1"/>
+  <rect width="1600" height="1000" fill="url(#topFade)"/>
+  <rect width="1600" height="1000" fill="url(#bottomFade)"/>
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

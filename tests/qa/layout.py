@@ -1,21 +1,9 @@
 #!/usr/bin/env python3
-"""Ordinary-mode responsive layout checks without loading the scene."""
+"""Responsive layout checks in both ordinary and cinematic ambient modes."""
 
 import json, os, sys
 from playwright.sync_api import sync_playwright, expect
-from browser import pages
-
-ROUTES = [
-    "overview",
-    "tasks",
-    "dot-tasks",
-    "projects",
-    "planner",
-    "mcp",
-    "events",
-    "chats",
-    "device",
-]
+from browser import pages, ROUTES, BACK, SAND, ensure_on, route
 
 
 def main():
@@ -29,25 +17,36 @@ def main():
                 viewport={"width": width, "height": height},
                 device_scale_factor=1,
                 locale="ru-RU",
+                reduced_motion="reduce",
             )
             pg.goto(url, wait_until="networkidle")
-            for key in ROUTES:
-                pg.evaluate('(r)=>location.hash="/"+r', key)
-                expect(pg.locator(f'nav a[href="#/{key}"]')).to_have_attribute(
-                    "aria-current", "page"
+            sw = pg.get_by_role("switch", name="Кинорежим")
+            for on in (False, True):
+                if on:
+                    ensure_on(pg, sw)
+                for key in ROUTES:
+                    route(pg, key)
+                    assert pg.locator("canvas").count() == int(on), (width, key, on)
+                    if on:
+                        expect(pg.locator(BACK)).to_be_visible()
+                        expect(pg.locator(SAND)).to_be_visible()
+                        # Collision surfaces must represent actual disjoint
+                        # visible card containers, not nested rows or field text.
+                        assert (
+                            pg.locator(
+                                "[data-sand-surface] [data-sand-surface]"
+                            ).count()
+                            == 0
+                        ), (width, key)
+                report.append(
+                    {
+                        "viewport": [width, height],
+                        "cinema": on,
+                        "checked_routes": len(ROUTES),
+                        "overflow": False,
+                        "canvas_count": int(on),
+                    }
                 )
-                assert pg.evaluate(
-                    "document.documentElement.scrollWidth <= innerWidth+1"
-                ), (width, key)
-                assert pg.locator("canvas").count() == 0, (width, key)
-            report.append(
-                {
-                    "viewport": [width, height],
-                    "checked_routes": len(ROUTES),
-                    "overflow": False,
-                    "canvas_count": 0,
-                }
-            )
             pg.close()
         browser.close()
     print(json.dumps(report, indent=2))

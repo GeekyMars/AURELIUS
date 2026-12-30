@@ -3,6 +3,8 @@ import Dashboard from './ui/Dashboard';
 
 // A split point, rather than a CSS-hidden canvas: plain mode never fetches the renderer.
 const CinemaScene = lazy(() => import('./scene/CinemaScene'));
+const DesertBackdrop = lazy(() => import('./atmosphere/DesertBackdrop'));
+const SandField = lazy(() => import('./atmosphere/SandField'));
 const pages = [
  ['overview','Обзор'], ['tasks','Личные задачи'], ['dot-tasks','Задачи Дота'],
  ['projects','Проекты'], ['planner','Планировщик'], ['mcp','MCP'], ['events','События'],
@@ -31,6 +33,14 @@ class SceneBoundary extends Component<{children:ReactNode;leave:()=>void},{faile
  state={failed:false}; static getDerivedStateFromError(){return {failed:true};}
  render(){return this.state.failed?<div className="arb-fault" role="alert"><Compass/><h2>Сцена недоступна</h2><p>Не удалось загрузить графику. Разделы панели работают без неё.</p><button className="arb-button" onClick={this.props.leave}>Выключить кинорежим</button></div>:this.props.children;}
 }
+// Ambient art is decorative and never a dependency of the actual workspace.
+class AtmosphereBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+ state={failed:false}; static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?null:this.props.children;}
+}
+function QualityControl({quality,setQuality}:{quality:Quality;setQuality:(q:Quality)=>void}){
+ return <label className="arb-quality">Качество <select aria-label="Качество сцены" value={quality} onChange={e=>setQuality(e.target.value as Quality)}><option value="high">Высокое</option><option value="balanced">Сбалансированное</option><option value="low">Низкое</option></select></label>;
+}
 export default function App(){
  const [section,setSection]=useState(route), [cinema,setCinema]=useState(false), [immersive,setImmersive]=useState(false), [ready,setReady]=useState(false), [quality,setQuality]=useState<Quality>('high');
  const [visible,setVisible]=useState(()=>!document.hidden);
@@ -39,22 +49,33 @@ export default function App(){
  useEffect(()=>{const h=()=>setSection(route()); const v=()=>setVisible(!document.hidden);window.addEventListener('hashchange',h);document.addEventListener('visibilitychange',v);return()=>{window.removeEventListener('hashchange',h);document.removeEventListener('visibilitychange',v);};},[]);
  useEffect(()=>{document.title=`${pages.find(p=>p[0]===section)?.[1]??'Обзор'} · AURELIUS`;},[section]);
  useEffect(()=>{if(!immersive)return;const orig=document.body.style.overflow;document.body.style.overflow='hidden';closeFull.current?.focus();
-  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();setImmersive(false);return;}if(e.key!=='Tab')return;const el=theater.current;if(!el)return;const nodes=Array.from(el.querySelectorAll<HTMLElement>('button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(n=>n.getClientRects().length);if(!nodes.length)return;const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}};
+  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();setImmersive(false);setReady(false);return;}if(e.key!=='Tab')return;const el=theater.current;if(!el)return;const nodes=Array.from(el.querySelectorAll<HTMLElement>('button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(n=>n.getClientRects().length);if(!nodes.length)return;const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}};
   document.addEventListener('keydown',key);return()=>{document.body.style.overflow=orig;document.removeEventListener('keydown',key);if(openFull.current)openFull.current.focus();else toggle.current?.focus();};},[immersive]);
  const setPage=useCallback((s:string)=>{if(valid(s)&&s!==route())location.hash='/'+s;},[]);
  const leave=()=>{setCinema(false);setImmersive(false);setReady(false);};
+ const enterScene=()=>{setReady(false);setImmersive(true);};
+ const exitScene=()=>{setImmersive(false);setReady(false);};
  const goContent=()=>{content.current?.focus({preventScroll:true});content.current?.scrollIntoView({block:'start'});};
- return <div className="arb-shell" data-cinema={cinema?'on':'off'}>
+ return <div className="arb-shell" data-cinema={cinema?'on':'off'} data-immersive={immersive?'on':'off'}>
+ {cinema && <AtmosphereBoundary><Suspense fallback={null}><DesertBackdrop/></Suspense></AtmosphereBoundary>}
+ {cinema && !immersive && <AtmosphereBoundary><Suspense fallback={null}><SandField active={visible} quality={quality}/></Suspense></AtmosphereBoundary>}
  <button className="arb-skip" onClick={goContent} inert={immersive}>К содержимому</button>
- <header className="arb-topbar" inert={immersive}><a href="#/overview" className="arb-logo" aria-label="Aurelius — обзор"><Compass/><span>AURELIUS</span></a><span className="arb-bar-rule"/><span className="arb-edition">REBORN <i>/</i> 01</span><span className="arb-local"><i/>Локальная панель</span></header>
- <main className="arb-main">
- <div className="arb-heading" inert={immersive}><div><div className="arb-kicker"><span/> АТЛАС НАБЛЮДЕНИЙ · I</div><h1>Обсерватория<span>.</span></h1></div><div className="arb-mode"><span className="arb-mode-caption">Режим отображения</span><button ref={toggle} role="switch" aria-checked={cinema} aria-label="Кинорежим" className="arb-switch" onClick={()=>{if(cinema)leave();else{setReady(false);setCinema(true);}}}><span className="arb-switch-track"><i/></span> Кинорежим</button></div></div>
- {!cinema && <section className="arb-atlas" aria-label="Чертёж обсерватории"><div className="arb-atlas-copy"><span className="arb-kicker">AURELIUS / АТЛАС 01</span><h2>Имперская<br/><em>обсерватория</em></h2><p>Задачи, проекты и время под одним небом. Включи кинорежим, чтобы войти в зал.</p></div><div className="arb-atlas-art"><Plate/><span className="arb-fig">I — ЛИНИЯ ГОРИЗОНТА</span></div></section>}
- {cinema && <div ref={theater} className={'arb-theater'+(immersive?' is-immersive':'')} role={immersive?'dialog':'region'} aria-modal={immersive||undefined} aria-label="Обсерватория">
+ <header className="arb-topbar" inert={immersive} data-sand-surface><a href="#/overview" className="arb-logo" aria-label="Aurelius — обзор"><Compass/><span>AURELIUS</span></a><span className="arb-bar-rule"/><span className="arb-edition">REBORN <i>/</i> 02</span><span className="arb-local"><i/>Локальная панель</span></header>
+ <main className="arb-main" inert={immersive}>
+ <div className="arb-heading"><div><div className="arb-kicker"><span/>{cinema?'РУБЕЖ ПУСТЫНИ · II':'АТЛАС НАБЛЮДЕНИЙ · I'}</div><h1>Обсерватория<span>.</span></h1></div><div className="arb-mode"><span className="arb-mode-caption">Режим отображения</span><button ref={toggle} role="switch" aria-checked={cinema} aria-label="Кинорежим" className="arb-switch" onClick={()=>{if(cinema)leave();else{setReady(false);setCinema(true);}}}><span className="arb-switch-track"><i/></span> Кинорежим</button></div></div>
+ {!cinema && <section className="arb-atlas" aria-label="Чертёж обсерватории"><div className="arb-atlas-copy"><span className="arb-kicker">AURELIUS / АТЛАС 01</span><h2>Имперская<br/><em>обсерватория</em></h2><p>Задачи, проекты и время под одним небом. Включи кинорежим, чтобы открыть горизонт.</p></div><div className="arb-atlas-art"><Plate/><span className="arb-fig">I — ЛИНИЯ ГОРИЗОНТА</span></div></section>}
+ {cinema && <section className="arb-expedition" aria-label="Пустынная обсерватория" data-sand-surface>
+ <div className="arb-expedition-copy"><Compass/><div><div className="arb-kicker">ЗАПАДНЫЙ ГОРИЗОНТ / 02</div><h2>Там, где солнце гаснет.</h2><p>Ветер несёт песок над обсерваторией. Войти в зал можно в любой момент.</p></div></div>
+ <div className="arb-expedition-actions">{!immersive && <QualityControl quality={quality} setQuality={setQuality}/>}<button className="arb-button arb-enter-scene" ref={openFull} onClick={enterScene}>Развернуть сцену <span aria-hidden="true">↗</span></button></div>
+ </section>}
+ <nav className="arb-nav" aria-label="Разделы панели" data-sand-surface>{pages.map(([s,label])=><a key={s} href={'#/'+s} aria-current={section===s?'page':undefined}>{label}</a>)}</nav>
+ <section className="arb-dashboard" ref={content} tabIndex={-1} aria-label={pages.find(p=>p[0]===section)?.[1]}><Dashboard section={section} onSection={setPage}/></section>
+ </main><footer className="arb-footer" inert={immersive}><span>AURELIUS / REBORN</span><span>Пункт наблюдения 02</span></footer>
+ {/* Keep the optional theater out of the dashboard stacking context. Ambient particles
+    unmount in the theater; they cannot touch its controls or consume frames. */}
+ {cinema && immersive && <div ref={theater} className="arb-theater is-immersive" role="dialog" aria-modal="true" aria-label="Обсерватория">
  <div className="arb-stage" data-ready={ready?'true':'false'}>
  <SceneBoundary leave={leave}><Suspense fallback={<div className="arb-load" role="status">Загрузка графического модуля…</div>}><CinemaScene active={visible} section={section} quality={quality} immersive={immersive} onReady={sceneReady}/>{!ready && <div className="arb-loading-ribbon" role="status">Подготовка сцены…</div>}</Suspense></SceneBoundary></div>
- <div className="arb-scene-bar"><div className="arb-scene-id"><Compass small/><span>Зал обсерватории</span></div><label className="arb-quality">Качество <select aria-label="Качество сцены" value={quality} onChange={e=>setQuality(e.target.value as Quality)}><option value="high">Высокое</option><option value="balanced">Сбалансированное</option><option value="low">Низкое</option></select></label>{immersive?<button className="arb-button" ref={closeFull} onClick={()=>setImmersive(false)}>Закрыть сцену <span aria-hidden="true">↙</span></button>:<button className="arb-button" ref={openFull} onClick={()=>setImmersive(true)}>Развернуть сцену <span aria-hidden="true">↗</span></button>}</div></div>}
- <div inert={immersive}><nav className="arb-nav" aria-label="Разделы панели">{pages.map(([s,label])=><a key={s} href={'#/'+s} aria-current={section===s?'page':undefined}>{label}</a>)}</nav>
- <section className="arb-dashboard" ref={content} tabIndex={-1} aria-label={pages.find(p=>p[0]===section)?.[1]}><Dashboard section={section} onSection={setPage}/></section></div>
- </main><footer className="arb-footer" inert={immersive}><span>AURELIUS / REBORN</span><span>Пункт наблюдения 01</span></footer></div>;
+ <div className="arb-scene-bar"><div className="arb-scene-id"><Compass small/><span>Зал обсерватории</span></div><QualityControl quality={quality} setQuality={setQuality}/><button className="arb-button" ref={closeFull} onClick={exitScene}>Закрыть сцену <span aria-hidden="true">↙</span></button></div></div>}
+ </div>;
 }

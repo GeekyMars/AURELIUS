@@ -918,3 +918,191 @@
   cursor: wait;
   opacity: 0.58;
 }
+
+/*
+ * Desert mode. Keep the working UI in normal document flow: the global sand
+ * renderer scans data-sand-surface rectangles (only the major, non-nested
+ * panels) while controls and text remain native and unobstructed.
+ * No per-card backdrop-filter: compositing animated sand through thirteen
+ * different blur layers would be wasteful, especially on phones.
+ */
+.arb-shell[data-cinema="on"] .ar-dash {
+  --ar-text: #fff3e7;
+  --ar-light: #ead0bc;
+  --ar-muted: #e2bfa7;
+  --ar-brass: #ffb05e;
+  --ar-hair: rgba(238, 141, 69, 0.3);
+  --ar-hover: rgba(255, 129, 44, 0.13);
+  --ar-base: rgba(5, 3, 3, 0.84);
+  text-shadow: 0 1px 3px #000b;
+}
+
+.arb-shell[data-cinema="on"] .ar-dash .ar-page-head {
+  border-color: #fa9b5366;
+  margin-top: 12px;
+  /* A soft, local shadow keeps the heading legible over the brighter dunes. */
+  background: radial-gradient(ellipse at 9% 55%, #06020165, transparent 70%);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-page-head > div > p:last-child {
+  color: #f5d2b7;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-folio {
+  color: #ffbe76;
+  letter-spacing: 0.16em;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-source {
+  color: #ffe0be;
+  background: #070505ba;
+  padding: 6px 9px;
+  border: 1px solid #d9955666;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-source i {
+  background: #ff9a4c;
+  box-shadow: 0 0 12px #fb742b;
+}
+
+/* Individual metric tiles: meaningful, separated impact ledges for sand. */
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics {
+  border: 0;
+  gap: clamp(8px, 1.15vw, 16px);
+}
+.arb-shell[data-cinema="on"] .ar-dash [data-sand-surface] {
+  border: 1px solid #b86a3c68;
+  border-top-color: #ffc17a99;
+  border-radius: 2px;
+  background:
+    linear-gradient(157deg, #f7752417 0%, transparent 38%),
+    linear-gradient(180deg, #160b0a24 0%, transparent 52%),
+    var(--ar-base);
+  box-shadow:
+    inset 0 1px 1px #ffb36b25,
+    inset 0 -12px 30px #00000032,
+    0 7px 25px #0e020849;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics button {
+  min-height: 105px;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics button:hover {
+  border-color: #ffbd80;
+  background:
+    linear-gradient(160deg, #ff8d3635, transparent 70%),
+    rgba(7, 5, 4, 0.84);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics button span {
+  color: #f1d0b4;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics button strong {
+  color: #ffe8d2;
+  text-shadow: 0 2px 3px #000, 0 0 22px #ed7e2e45;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-metrics button i {
+  color: #ffac65;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-atlas {
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 66% 32%, #94391865, transparent 58%),
+    rgba(4, 2, 2, 0.82);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-atlas-art {
+  opacity: 0.68;
+  filter: sepia(0.65) saturate(1.7) hue-rotate(-16deg);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-atlas-art > rect:first-of-type {
+  fill: transparent;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-atlas::after {
+  background:
+    linear-gradient(90deg, #060303bc, transparent 72%),
+    linear-gradient(0deg, #050303e3, transparent 48%);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-atlas-bottom > span {
+  color: #f5ceaa;
+}
+
+/* Maintain contrast in the busy, animated landscape. */
+.arb-shell[data-cinema="on"] .ar-dash .ar-search,
+.arb-shell[data-cinema="on"] .ar-dash .ar-btn,
+.arb-shell[data-cinema="on"] .ar-dash .ar-icon-btn,
+.arb-shell[data-cinema="on"] .ar-dash select,
+.arb-shell[data-cinema="on"] .ar-dash .ar-field input,
+.arb-shell[data-cinema="on"] .ar-dash .ar-calendar-nav button {
+  background: rgba(7, 4, 4, 0.94);
+  border-color: #e3a57158;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-search input::placeholder,
+.arb-shell[data-cinema="on"] .ar-dash input::placeholder {
+  color: #d7b79f;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-btn-primary {
+  background: linear-gradient(135deg, #ffce95, #eb934d);
+  border-color: #ffc28a;
+  color: #241005;
+  text-shadow: none;
+  box-shadow: inset 0 1px 1px #fff3dc70;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-btn-primary:hover {
+  background: #ffd1a5;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-task-form {
+  background: rgba(15, 7, 5, 0.96);
+  border-color: #ce855778;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-checkbox {
+  border-color: #c88958;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-checkbox[aria-checked="true"] {
+  background: #aadbba;
+  border-color: #aadbba;
+  color: #0e2414;
+  text-shadow: none;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-meter {
+  background: #503328;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-meter i {
+  background: linear-gradient(90deg, #d86d2b, #ffcb82);
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-tag {
+  background: #07040380;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-tag.high {
+  color: #ffd0ae;
+  border-color: #a96740;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-tag.green {
+  color: #c8dcb9;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-cal-grid button.is-active {
+  background: #ffb775;
+  color: #271209;
+  border-color: #ffd7a6;
+  text-shadow: none;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-confirm,
+.arb-shell[data-cinema="on"] .ar-dash .ar-saving {
+  background: #27130c;
+  border-color: #ca8544;
+  color: #ffdcb6;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-note,
+.arb-shell[data-cinema="on"] .ar-dash .ar-warning {
+  color: #ffe1c9;
+}
+.arb-shell[data-cinema="on"] .ar-dash .ar-warning {
+  text-shadow: 0 1px 4px #000, 0 1px 6px #000;
+}
+.arb-shell[data-cinema="on"] .ar-dash button:focus-visible,
+.arb-shell[data-cinema="on"] .ar-dash input:focus-visible,
+.arb-shell[data-cinema="on"] .ar-dash select:focus-visible {
+  outline-color: #ffca8b;
+}
+@media (max-width: 550px) {
+  .arb-shell[data-cinema="on"] .ar-dash .ar-metrics button {
+    min-height: 90px;
+  }
+  .arb-shell[data-cinema="on"] .ar-dash .ar-page-head {
+    margin-top: 4px;
+  }
+}
