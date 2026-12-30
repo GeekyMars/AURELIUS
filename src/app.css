@@ -37,3 +37,24 @@
 .arb-shell[data-immersive='on'] .arb-theater{z-index:100}
 .arb-shell[data-cinema='on'] .arb-local i{background:#ffbc83;box-shadow:0 0 0 3px #ffbc831c}
 .arb-shell[data-cinema='on'] .arb-theater .arb-scene-bar{border-color:#954b30;background:#180d06;color:#f8dfc8}.arb-shell[data-cinema='on'] .arb-theater .arb-quality select,.arb-shell[data-cinema='on'] .arb-theater .arb-button{background:#2b170d;border-color:#945c3c;color:#fff0df}.arb-shell[data-cinema='on'] .arb-theater .arb-button:hover{background:#4b2514;border-color:#fca963}
+
+/* Section motion, not page motion: the desert, navigation and controls remain live. */
+html[data-arb-route-native]{view-transition-name:none}
+.arb-dashboard[data-route-transition='native']{view-transition-name:arb-dashboard}
+html[data-arb-route-native]::view-transition{pointer-events:none}
+::view-transition-group(arb-dashboard){animation:none;pointer-events:none}
+::view-transition-image-pair(arb-dashboard){isolation:isolate;pointer-events:none}
+::view-transition-old(arb-dashboard),::view-transition-new(arb-dashboard){mix-blend-mode:normal;pointer-events:none;height:auto}
+@keyframes arb-route-away{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-5px)}}
+@keyframes arb-route-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+::view-transition-old(arb-dashboard){animation:arb-route-away 145ms cubic-bezier(.45,0,.8,.42) both}
+::view-transition-new(arb-dashboard){animation:arb-route-arrive 235ms cubic-bezier(.13,.7,.25,1) 65ms both}
+/* When snapshots are unsupported, keep the actionable new page live and settled. */
+@keyframes arb-route-fallback{from{opacity:.68}to{opacity:1}}
+.arb-dashboard[data-route-transition='fallback'] .ar-page-head{animation:arb-route-fallback 285ms ease-out both}
+.arb-nav{position:relative}
+.arb-nav-indicator{position:absolute;z-index:2;pointer-events:none;left:0;bottom:5px;height:2px;width:var(--arb-indicator-w,0);transform:translateX(var(--arb-indicator-x,0));opacity:0;border-radius:4px;background:var(--aur-accent,var(--arb-gold,#d9b677));transition:transform 240ms cubic-bezier(.22,.75,.22,1),width 240ms cubic-bezier(.22,.75,.22,1),opacity 120ms}
+.arb-nav[data-indicator-ready='true'] .arb-nav-indicator{opacity:1}
+.arb-nav[data-indicator-ready='true'] a[aria-current=page]:after{opacity:0}
+.arb-shell[data-cinema='on'] .arb-nav-indicator{bottom:3px;box-shadow:0 0 11px #ff9a4a65}
+@media (prefers-reduced-motion:reduce),(forced-colors:active){.arb-nav-indicator{transition:none}.arb-dashboard[data-route-transition='fallback'] .ar-page-head{animation:none}::view-transition-old(arb-dashboard),::view-transition-new(arb-dashboard){animation:none}}

@@ -1,8 +1,9 @@
-import {useEffect,useRef} from 'react'
-import {SandPhysics,type SandQuality,type Surface,type WindDisturbance,MAX_SURFACES} from './sandPhysics'
+import {useEffect,useLayoutEffect,useRef} from 'react'
+import {SandPhysics,type SandQuality,type Surface,type WindDisturbance,MAX_SURFACES,GUST_SECONDS} from './sandPhysics'
 import './sand.css'
 
-type Props={active:boolean;quality:SandQuality}
+type Props={active:boolean;quality:SandQuality;section:string}
+const SECTION_ORDER=['overview','tasks','dot-tasks','projects','planner','mcp','events','chats','device']
 const PIXELS={high:1_550_000,balanced:1_050_000,low:670_000}
 const RATES={high:60,balanced:45,low:30}
 const COLORS=['#f5c48a','#e79b54','#ffd5a1'] as const
@@ -14,8 +15,13 @@ const shade=(d:number)=>.32+.43*d
  * and cursor location exist only for this mount. No network, persistence, or
  * pointer capture.
  */
-export default function SandField({active,quality}:Props){
+export default function SandField({active,quality,section}:Props){
   const element=useRef<HTMLCanvasElement>(null)
+  const sectionNow=useRef(section);sectionNow.current=section
+  const onSection=useRef<((next:string)=>void)|undefined>(undefined)
+  // This effect does not recreate the field. The initial (ordinary, resumed,
+  // or immersive-return) section is recorded by the renderer setup below.
+
   useEffect(()=>{
     const canvas=element.current
     if(!canvas||!active)return
@@ -29,6 +35,8 @@ export default function SandField({active,quality}:Props){
     let stopped=false,dirty=true,surfaceListDirty=true,request=0,frameCount=0,nextId=1
     let width=1,height=1,left=0,top=0,scale=1,lastPaint=0,lastStats=0,lastMeasure=0
     let physics:SandPhysics|undefined
+    let currentSection=sectionNow.current,gustDeadline=0,pendingDirection=0
+    const wrapper=canvas.parentElement
     let pointer:WindDisturbance|undefined,pointerAt=0,pointerListening=false
     const ids=new WeakMap<Element,number>()
     let tiles:Element[]=[]
@@ -42,6 +50,11 @@ export default function SandField({active,quality}:Props){
       canvas.dataset.deposits=String(physics.deposits)
       canvas.dataset.settled=String(physics.settled)
       canvas.dataset.releases=String(physics.releases)
+      canvas.dataset.gusts=String(physics.gusts)
+      canvas.dataset.releasedByGust=String(physics.releasedByGust)
+      canvas.dataset.gustCoalesced=String(physics.gustCoalesced)
+      canvas.dataset.gustActive=String(physics.gustActive)
+      canvas.dataset.gustDirection=physics.gustDirection<0?'left':'right'
       canvas.dataset.surfaces=String(physics.surfaces.length)
       canvas.dataset.particles=String(physics.grains.length)
       canvas.dataset.pixels=String(canvas.width*canvas.height)
@@ -56,6 +69,28 @@ export default function SandField({active,quality}:Props){
       dirty=true
       queue()
     }
+    function stopGust(){
+      gustDeadline=0;pendingDirection=0;physics?.cancelGust()
+      if(wrapper)wrapper.dataset.gust='false'
+    }
+    function startGust(direction:number){
+      if(!physics){pendingDirection=direction;return}
+      if(!physics.startGust(direction)){statistics(true);return}
+      gustDeadline=performance.now()+GUST_SECONDS*1000
+      if(wrapper){wrapper.dataset.gustDirection=direction<0?'left':'right';wrapper.dataset.gust='true'}
+      statistics(true)
+    }
+    function sectionChanged(next:string){
+      if(next===currentSection)return
+      const previous=currentSection;currentSection=next
+      surfaceListDirty=true
+      if(!paused()&&!prefers.matches){
+        if(gustDeadline&&performance.now()>=gustDeadline)stopGust()
+        startGust(SECTION_ORDER.indexOf(next)<SECTION_ORDER.indexOf(previous)?-1:1)
+      }else stopGust()
+      invalidate()
+    }
+    onSection.current=sectionChanged
     const resizeObserver=typeof ResizeObserver==='undefined'?undefined:new ResizeObserver(invalidate)
     function updateTileList(){
       surfaceListDirty=false
@@ -91,10 +126,14 @@ export default function SandField({active,quality}:Props){
         if(surfaces.length>=MAX_SURFACES)break
       }
       physics.setSurfaces(surfaces);dirty=false;lastMeasure=now
+      // Only a genuine route change after mount but before the first frame
+      // can leave a pending direction (there are no old anchors in that case).
+      if(pendingDirection){const d=pendingDirection;pendingDirection=0;if(!prefers.matches&&!paused())startGust(d)}
     }
     function paint(){
       if(!physics)return
       ctx.clearRect(0,0,width,height)
+      const pulse=physics.gustStrength
       // Fill tiny grains (no per-grain gradient, shadow, path or allocation).
       // Long streaks are only the same subpixel grains at higher wind speed;
       // edge deposits stay still at the measured tile top.
@@ -107,7 +146,7 @@ export default function SandField({active,quality}:Props){
         if(anchored){
           ctx.fillRect(p.x-d*.5,p.y-d*.35,d,Math.max(.58,d*.8))
         }else{
-          const len=d+(p.depth>.75?Math.min(1.05,Math.abs(p.vx)*.007):0)
+          const len=d+(p.depth>.75?Math.min(1.05,Math.abs(p.vx)*.007):0)+pulse*Math.min(1.8,Math.abs(p.vx)*.006)
           ctx.fillRect(p.x-len*.55,p.y-d*.42,len,Math.max(.42,d*.72))
         }
       }
@@ -117,6 +156,9 @@ export default function SandField({active,quality}:Props){
       request=0
       if(stopped||paused())return
       const reduced=prefers.matches
+      // A wall-clock deadline prevents a slow browser extending a gust across
+      // multiple seconds; the simulation still integrates bounded time steps.
+      if(gustDeadline&&(now>=gustDeadline||reduced)){stopGust();statistics(true,now)}
       // Scroll/resize and route changes update bounds in one batched layout
       // read before physics. Animating transformed tiles are remeasured at a
       // low rate (not 60 DOM scans/s), while scrolling always invalidates.
@@ -128,6 +170,7 @@ export default function SandField({active,quality}:Props){
           const elapsed=lastPaint?Math.min(.05,(now-lastPaint)/1000):1/actualFps
           if(pointer){pointer.age=(now-pointerAt)/1000;if(pointer.age>.65)pointer=undefined}
           physics.advance(elapsed,pointer)
+          if(gustDeadline&&!physics.gustActive){stopGust();statistics(true,now)}
         }
         paint();lastPaint=now;frameCount++;statistics(reduced||remeasure,now)
       }
@@ -159,7 +202,7 @@ export default function SandField({active,quality}:Props){
     function visibility(){
       if(paused()){
         if(request)cancelAnimationFrame(request)
-        request=0;lastPaint=0;listenPointer(false);statistics(true)
+        request=0;lastPaint=0;listenPointer(false);stopGust();statistics(true)
         canvas!.parentElement?.setAttribute('data-paused','true')
       }else{
         lastPaint=0;listenPointer(!prefers.matches);invalidate()
@@ -167,7 +210,7 @@ export default function SandField({active,quality}:Props){
     }
     function motionChanged(){
       if(request)cancelAnimationFrame(request)
-      request=0;lastPaint=0;listenPointer(!paused()&&!prefers.matches);invalidate()
+      request=0;lastPaint=0;stopGust();listenPointer(!paused()&&!prefers.matches);invalidate()
     }
     const mutation=typeof MutationObserver==='undefined'?undefined:new MutationObserver(()=>{
       surfaceListDirty=true;invalidate()
@@ -187,6 +230,7 @@ export default function SandField({active,quality}:Props){
     queue()
     return ()=>{
       stopped=true;if(request)cancelAnimationFrame(request);request=0
+      onSection.current=undefined;stopGust()
       listenPointer(false);mutation?.disconnect();resizeObserver?.disconnect()
       window.removeEventListener('resize',invalidate)
       window.removeEventListener('scroll',invalidate,true)
@@ -199,9 +243,12 @@ export default function SandField({active,quality}:Props){
       physics=undefined;tiles=[];observed.clear();departed()
     }
   },[active,quality])
+  // Layout-effect timing releases old measured anchors before the next RAF
+  // can read the newly committed dashboard geometry.
+  useLayoutEffect(()=>{onSection.current?.(section)},[section])
   if(!active)return null
   return <div className="ar-sand-field" aria-hidden="true">
     <div className="ar-sand-haze"/>
-    <canvas ref={element} className="ar-sand-grains" data-testid="sand-field" data-active="true" data-frame="0" data-impacts="0" data-deposits="0" data-settled="0" data-releases="0" data-surfaces="0"/>
+    <canvas ref={element} className="ar-sand-grains" data-testid="sand-field" data-active="true" data-frame="0" data-impacts="0" data-deposits="0" data-settled="0" data-releases="0" data-surfaces="0" data-gusts="0" data-released-by-gust="0" data-gust-coalesced="0" data-gust-active="false"/>
   </div>
 }

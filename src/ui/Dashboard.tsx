@@ -102,7 +102,86 @@ function Search({
     </label>
   );
 }
-function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
+/**
+ * Only interpolate an actually changed metric. Remember the last real number
+ * seen in the overview so a return from Tasks shows the genuine delta rather
+ * than an invented count-up from zero. The accessible value never interpolates.
+ */
+function MetricCounter({
+  metric, value, previous,
+}: {
+  metric: string;
+  value: number;
+  previous: Map<string, number>;
+}) {
+  const format = (n: number) => String(n).padStart(2, "0");
+  const [shown, setShown] = useState(() =>
+    typeof window !== "undefined" &&
+    !document.hidden &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? (previous.get(metric) ?? value)
+      : value,
+  );
+  const current = useRef(shown);
+  useEffect(() => {
+    previous.set(metric, value);
+    const from = current.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let finished = false;
+    const update = (n: number) => {
+      if (current.current !== n) {
+        current.current = n;
+        setShown(n);
+      }
+    };
+    const finish = () => {
+      finished = true;
+      if (frame) cancelAnimationFrame(frame);
+      update(value);
+      reduce.removeEventListener("change", guard);
+      document.removeEventListener("visibilitychange", guard);
+    };
+    if (from === value || reduce.matches || document.hidden) {
+      finish();
+      return;
+    }
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (finished) return;
+      if (document.hidden || reduce.matches) {
+        finish();
+        return;
+      }
+      const t = Math.min(1, (now - start) / 300);
+      const n = Math.round(from + (value - from) * (1 - (1 - t) ** 2));
+      update(n);
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else finish();
+    };
+    function guard() {
+      if (reduce.matches || document.hidden) finish();
+    }
+    frame = requestAnimationFrame(tick);
+    reduce.addEventListener("change", guard);
+    document.addEventListener("visibilitychange", guard);
+    return () => {
+      finished = true;
+      if (frame) cancelAnimationFrame(frame);
+      reduce.removeEventListener("change", guard);
+      document.removeEventListener("visibilitychange", guard);
+    };
+  }, [metric, value, previous]);
+
+  return <>
+    <strong aria-hidden="true" className="ar-counter-visual">{format(shown)}</strong>
+    <span className="ar-sr">{format(value)}</span>
+  </>;
+}
+
+function Summary({ data, onSection, previous }: {
+  data: Data; onSection: Nav; previous: Map<string, number>;
+}) {
   const active = data.tasks.filter((t) => t.status !== "done"),
     alerts = active
       .slice()
@@ -134,8 +213,8 @@ function Summary({ data, onSection }: { data: Data; onSection: Nav }) {
               <Sigil kind={icon} size={17} />
               {label}
             </span>
-            <strong>{String(n).padStart(2, "0")}</strong>
-            <i aria-hidden="true">↗</i>
+            <MetricCounter metric={key} value={n} previous={previous} />
+            <i aria-hidden="true"><Sigil kind="arrow" size={14} /></i>
           </button>
         ))}
       </div>
@@ -1002,8 +1081,55 @@ export default function Dashboard({
   const store = useWorkspace(),
     { data, ready, provenance, storage, error, pending } = store;
   const [no, name, sub] = titleMap[section] ?? titleMap.overview;
+  const previousMetrics = useRef(new Map<string, number>());
+  const content = useRef<HTMLElement>(null);
+
+  // The navigation shell owns full section transitions. Animate only actual
+  // card surfaces without moving collision geometry. Native navigation already
+  // cross-fades the section, so its cards receive only a staggered rim light.
+  // The shell fallback animates the heading; cards use a short opacity fade.
+  useEffect(() => {
+    const el = content.current;
+    if (!ready || !el || document.hidden || !el.animate) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const forced = window.matchMedia("(forced-colors: active)");
+    if (reduce.matches || forced.matches) return;
+    const native = !!el.closest('[data-route-transition="native"]');
+    const animations = Array.from(el.querySelectorAll<HTMLElement>("[data-sand-surface]"))
+      .filter((card) => {
+        const rect = card.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < window.innerHeight;
+      })
+      .slice(0, 7)
+      .map((card, i) => {
+        const rim = getComputedStyle(card).borderTopColor;
+        return card.animate(
+          native
+            ? [{ borderTopColor: "#ffda9d" }, { borderTopColor: rim }]
+            : [{ opacity: 0.80 }, { opacity: 1 }],
+          {
+            duration: 180,
+            delay: Math.min(i * 16, 80),
+            easing: "ease-out",
+            fill: native ? "none" : "backwards",
+          },
+        );
+      });
+    const cancel = () => { animations.forEach((animation) => animation.cancel()); };
+    const guard = () => { if (document.hidden || reduce.matches || forced.matches) cancel(); };
+    reduce.addEventListener("change", guard);
+    forced.addEventListener("change", guard);
+    document.addEventListener("visibilitychange", guard);
+    return () => {
+      cancel();
+      reduce.removeEventListener("change", guard);
+      forced.removeEventListener("change", guard);
+      document.removeEventListener("visibilitychange", guard);
+    };
+  }, [section, ready]);
+
   return (
-    <section className="ar-dash" aria-label={name}>
+    <section className="ar-dash" aria-label={name} ref={content}>
       <div className="ar-page-head">
         <div>
           <p className="ar-folio">
@@ -1056,7 +1182,7 @@ export default function Dashboard({
           ) : section === "device" ? (
             <Device store={store} />
           ) : (
-            <Summary data={data} onSection={onSection} />
+            <Summary data={data} onSection={onSection} previous={previousMetrics.current} />
           )}
         </>
       )}

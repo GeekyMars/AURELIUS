@@ -168,6 +168,250 @@ def show_ui_document(pg, info, checks, out, sw):
     return sand
 
 
+def verify_metric(pg, label, value):
+    # The animated numeral is hidden from AT. Accessibility should expose the
+    # actual workspace value even while the short interpolation is in progress.
+    route(pg, "overview")
+    tile = pg.locator(".ar-metrics button").filter(has_text=label).first
+    expected = str(value).zfill(2)
+    expect(tile).to_have_accessible_name(
+        re.compile(r"^" + re.escape(label) + r"\s+" + expected + r"$")
+    )
+    expect(tile.locator(".ar-counter-visual")).to_have_attribute("aria-hidden", "true")
+    expect(tile.locator(".ar-counter-visual")).to_have_text(expected, timeout=2000)
+    return tile
+
+
+def check_buttons(pg, mode, out):
+    """Use actual pointer & keyboard hit-testing and computed visual styles."""
+
+    def probe(button, name):
+        expect(pg.locator(".arb-dashboard[data-route-transition]")).to_have_count(
+            0, timeout=5000
+        )
+        button.scroll_into_view_if_needed()
+        box = button.bounding_box()
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        sample = lambda: button.evaluate(
+            "el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.backgroundImage,s.borderTopColor,s.boxShadow,s.transform,s.outlineStyle,s.outlineWidth]}"
+        )
+        pg.mouse.move(1, 1)
+        pg.wait_for_timeout(240)
+        before = sample()
+        pg.mouse.move(x, y)
+        pg.wait_for_timeout(240)
+        hover = sample()
+        assert before != hover, (mode, name, before, hover)
+        box = button.bounding_box()
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        pg.mouse.move(x, y)
+        assert button.evaluate(
+            "el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"
+        ), (mode, name, "hit test")
+        pg.mouse.down()
+        poll(
+            pg,
+            lambda: button.evaluate("el=>el.matches(':active')"),
+            "actual pointer pressed",
+            3,
+        )
+        # Browser timing under software compositing is variable. Wait for the
+        # pressed transition to actually affect computed styling, while the
+        # same element is still physically active. No style is injected.
+        try:
+            pressed = poll(
+                pg,
+                lambda: (
+                    (lambda v: v if v != hover else None)(sample())
+                    if button.evaluate("el=>el.matches(':active')")
+                    else None
+                ),
+                f"{mode}/{name} rendered pressed feedback",
+                3,
+            )
+        except AssertionError as error:
+            detail = button.evaluate(
+                "el=>{const s=getComputedStyle(el);return {active:el.matches(':active'),disabled:el.matches(':disabled'),hover:el.matches(':hover'),shadow:s.boxShadow,press:s.getPropertyValue('--aur-control-press-shadow'),animations:el.getAnimations().map(a=>({state:a.playState,currentTime:a.currentTime})),html:el.outerHTML.slice(0,200)}}"
+            )
+            raise AssertionError((str(error), detail)) from error
+        # Release outside so the style check never navigates the application.
+        pg.mouse.move(1, 1)
+        pg.mouse.up()
+        pg.keyboard.press("Tab")
+        button.focus()
+        pg.wait_for_timeout(180)
+        assert button.evaluate(
+            "el=>{const s=getComputedStyle(el);return el.matches(':focus-visible')&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}"
+        ), (mode, name, "missing keyboard focus indicator")
+        if name == "tile":
+            pg.screenshot(path=str(out / f"{mode}-tile-focus.png"), timeout=30000)
+        button.evaluate("el=>el.blur()")
+        return {"normal": before, "hover": hover, "pressed": pressed, "focus": True}
+
+    route(pg, "overview")
+    result = {"tile": probe(pg.locator(".ar-metrics button").first, "tile")}
+    route(pg, "tasks")
+    pg.wait_for_timeout(400)
+    result["primary"] = probe(
+        pg.get_by_role("button", name="Добавить задачу", exact=True), "primary"
+    )
+    route(pg, "overview")
+    pg.evaluate("scrollTo(0,0)")
+    return result
+
+
+def route_transition_sample(pg, section, out, capture_name, expect_motion=True):
+    """Observe actual transition attributes and rendered CSS/WAAPI frames.
+
+    Capture DOM identity across the change. The observer/timers are harness-only;
+    they don't drive app route changes or alter animation timing.
+    """
+    pg.evaluate("""()=>{
+      const st={start:performance.now(),states:[],frames:[],seen:false,finish:null};
+      const shell=document.querySelector('.arb-shell'); const dash=document.querySelector('.arb-dashboard');
+      const record=()=>{const v=dash.getAttribute('data-route-transition'); if(v){st.seen=true;if(st.states.at(-1)!==v)st.states.push(v)}};
+      const obs=new MutationObserver(record);obs.observe(dash,{attributes:true,attributeFilter:['data-route-transition']});
+      const prior={back:document.querySelector('.arb-desert-backdrop'),sand:document.querySelector('canvas[data-testid="sand-field"]'),top:document.querySelector('.arb-topbar'),nav:document.querySelector('.arb-nav')};
+      window.__qaRouteObs={st,prior,obs};
+      function tick(t){record();const p=getComputedStyle(dash);const running=dash.getAnimations({subtree:true}).filter(a=>a.playState==='running').length;
+         if(st.frames.length<100)st.frames.push({ms:t-st.start,opacity:p.opacity,transform:p.transform,running,phase:dash.getAttribute('data-route-transition'),rootName:getComputedStyle(document.documentElement).viewTransitionName,dashName:p.viewTransitionName});
+         if(t-st.start<900)requestAnimationFrame(tick);else {obs.disconnect();st.finish=t;}}
+      requestAnimationFrame(tick);
+    }""")
+    target = pg.locator(f'nav a[href="#/{section}"]')
+    # Select real link, then validate after hashchange/commit, no artificial sleep.
+    start = time.monotonic()
+    target.click()
+    expect(target).to_have_attribute("aria-current", "page", timeout=2000)
+    expect(target).to_be_focused()
+    nav_ms = round((time.monotonic() - start) * 1000, 1)
+    expect(pg.locator(".ar-dash")).to_be_visible(timeout=2000)
+    pg.wait_for_timeout(100)
+    if capture_name:
+        pg.screenshot(path=str(out / f"{capture_name}.png"), timeout=30000)
+    pg.wait_for_timeout(850)
+    report = pg.evaluate(
+        """()=>{const q=window.__qaRouteObs;q.obs.disconnect();const shell=document.querySelector('.arb-shell');const after={back:document.querySelector('.arb-desert-backdrop'),sand:document.querySelector('canvas[data-testid="sand-field"]'),top:document.querySelector('.arb-topbar'),nav:document.querySelector('.arb-nav')};
+      return {states:q.st.states,seen:q.st.seen,frames:q.st.frames,continuous:Object.fromEntries(Object.keys(after).map(k=>[k,q.prior[k]===after[k]])),transitionFinal:document.querySelector('.arb-dashboard').getAttribute('data-route-transition')};}"""
+    )
+    assert all(report["continuous"].values()), report["continuous"]
+    if expect_motion:
+        assert report["seen"] or any(f["running"] > 0 for f in report["frames"]), report
+    else:
+        assert not report["seen"] and not any(
+            f["running"] > 0 for f in report["frames"]
+        ), report
+    assert not report["transitionFinal"], report["transitionFinal"]
+    indicator = pg.locator(".arb-nav-indicator")
+    expect(indicator).to_have_count(1)
+    report["indicator"] = indicator.evaluate(
+        """el=>{const r=el.getBoundingClientRect();const a=el.closest('nav').querySelector('[aria-current="page"]').getBoundingClientRect();return {width:r.width,center_error:Math.abs(r.left+r.width/2-a.left-a.width/2)}}"""
+    )
+    assert (
+        report["indicator"]["width"] > 0 and report["indicator"]["center_error"] < 8
+    ), report["indicator"]
+    if "native" in report["states"]:
+        assert any(
+            f["rootName"] == "none" and f["dashName"] == "arb-dashboard"
+            for f in report["frames"]
+        ), report["states"]
+    report["committed_nav_observed_ms"] = nav_ms
+    # Keep evidence small but preserve the measured range and states.
+    report["running_samples"] = sum(f["running"] > 0 for f in report["frames"])
+    report["nframes"] = len(report.pop("frames"))
+    return report
+
+
+def check_route_gust(pg, sand, profile, out, info, checks):
+    route(pg, "overview")
+    pg.evaluate("scrollTo(0,0)")
+    poll(
+        pg,
+        lambda: collision_sample(pg, sand),
+        "settled grains on overview before route pulse",
+        25,
+    )
+    # Start from quiescent gust, not from stale navigation activity.
+    poll(
+        pg,
+        lambda: sand.get_attribute("data-gust-active") == "false",
+        "prior gust ends",
+        4,
+    )
+    before = sand.evaluate("el=>({...el.dataset})")
+    g0 = numeric(before, "gusts")
+    r0 = numeric(before, "releasedByGust")
+    f0 = numeric(before, "frame")
+    sample = route_transition_sample(
+        pg, "tasks", out, f"{profile}-route-transition", True
+    )
+    after = poll(
+        pg,
+        lambda: (lambda d: d if numeric(d, "gusts") > g0 else None)(
+            sand.evaluate("el=>({...el.dataset})")
+        ),
+        "route change starts genuine gust",
+    )
+    assert int(numeric(after, "gusts") - g0) == 1, after
+    assert (
+        numeric(after, "releasedByGust") > r0
+    ), "old settled grains not released by gust"
+    assert numeric(after, "frame") > f0, "ambient frames reset/halt on navigation"
+    poll(
+        pg,
+        lambda: sand.get_attribute("data-gust-active") == "false",
+        "brief gust ceases",
+        4,
+    )
+    post = poll(
+        pg,
+        lambda: collision_sample(pg, sand),
+        "new section receives real grain deposits",
+        12,
+    )
+    info["route_anim"] = sample
+    info["route_gust"] = {"before": before, "after": after, "settling": post}
+    # Rapid navigation via real anchor default/click handlers. All scheduled
+    # in consecutive short animation frames; there is no delayed input gate.
+    g1 = float(sand.get_attribute("data-gusts"))
+    c1 = float(sand.get_attribute("data-gust-coalesced") or 0)
+    pg.evaluate(
+        """async()=>{for(const r of ['projects','planner','mcp']){document.querySelector(`nav a[href="#/${r}"]`).click();await new Promise(resolve=>requestAnimationFrame(resolve));}}"""
+    )
+    expect(pg.locator('nav a[href="#/mcp"]')).to_have_attribute(
+        "aria-current", "page", timeout=2000
+    )
+    expect(pg.locator(".ar-dash h2")).to_have_text("Подключения MCP", timeout=2000)
+    burst = poll(
+        pg,
+        lambda: (lambda d: d if numeric(d, "gusts") >= g1 + 1 else None)(
+            sand.evaluate("el=>({...el.dataset})")
+        ),
+        "burst route gust updates",
+    )
+    assert numeric(burst, "gusts") == g1 + 1, burst
+    # Coalescing count is diagnostic for real committed route changes; the browser
+    # may fold consecutive same-tick hash changes, which must not give fake gusts.
+    info["rapid_navigation"] = {
+        "gust_starts": numeric(burst, "gusts") - g1,
+        "coalesced": numeric(burst, "gustCoalesced") - c1,
+    }
+    pg.evaluate("history.back()")
+    expect(pg.locator('nav a[href="#/planner"]')).to_have_attribute(
+        "aria-current", "page", timeout=2000
+    )
+    pg.evaluate("history.forward()")
+    expect(pg.locator('nav a[href="#/mcp"]')).to_have_attribute(
+        "aria-current", "page", timeout=2000
+    )
+    checks.append(
+        "dashboard-only transition and continuous art/canvas identity; real gust releases old deposits, rest settles anew; rapid nav last-wins, history back-forward"
+    )
+    route(pg, "overview")
+
+
 def metric(im):
     p = Image.open(io.BytesIO(im)).convert("RGB").resize((160, 100))
     return p, round(sum(ImageStat.Stat(p).stddev) / 3, 3)
@@ -218,6 +462,9 @@ def run(browser, url, profile, out):
     cx.add_init_script("(" + INSTRUMENT + ")()")
     if fallback:
         cx.add_init_script(
+            "Object.defineProperty(document,'startViewTransition',{value:undefined,configurable:true})"
+        )
+        cx.add_init_script(
             "{const orig=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'||k==='webgl'||k==='experimental-webgl'?null:orig.call(this,k,...a)}}"
         )
     pg = cx.new_page()
@@ -261,10 +508,47 @@ def run(browser, url, profile, out):
             "ordinary entry: no canvas, no scene requests, toggle off, no overflow"
         )
         pg.screenshot(path=str(out / f"{profile}-ordinary.png"))
+        if profile == "desktop":
+            info["ordinary_button_styles"] = check_buttons(pg, "ordinary", out)
+            info["ordinary_route_transition"] = route_transition_sample(
+                pg, "projects", out, "ordinary-transition"
+            )
+            route(pg, "overview")
+            checks.append(
+                "ordinary-mode tile hover/pressed/focus styles and dashboard-only animated navigation"
+            )
         sand = show_ui_document(pg, info, checks, out, sw)
+        assert (
+            float(sand.get_attribute("data-gusts") or 0) == 0
+        ), "initial mount incorrectly triggers route gust"
+        if profile == "desktop":
+            info["cinema_button_styles"] = check_buttons(pg, "cinema", out)
+            print(profile, "cinema tactile verified", flush=True)
+            checks.append(
+                "cinematic-mode tile hover/pressed/focus feedback; no click-through"
+            )
+        if fallback:
+            info["fallback_navigation"] = route_transition_sample(
+                pg, "projects", out, "fallback-route-transition", True
+            )
+            assert "fallback" in info["fallback_navigation"]["states"], info[
+                "fallback_navigation"
+            ]
+            route(pg, "overview")
+            checks.append("transition fallback route without View Transition API")
+        if reduced:
+            info["reduced_navigation"] = route_transition_sample(
+                pg, "projects", out, None, False
+            )
+            assert (
+                float(sand.get_attribute("data-gusts") or 0) == 0
+            ), "gust during reduced motion"
+            route(pg, "overview")
+            checks.append("reduced navigation swaps immediately with no motion or gust")
         forbid_early = [u for u in requests if THREE.search(urlsplit(u).path)]
         assert not forbid_early, forbid_early
         if profile == "desktop":
+            verify_metric(pg, "Личные задачи", 2)
             # Use the app's public hash routes, not private store APIs.
             pg.evaluate("location.hash='tasks'")
             add = pg.get_by_role("button", name="Добавить задачу", exact=True)
@@ -281,6 +565,9 @@ def run(browser, url, profile, out):
             expect(
                 pg.get_by_text("Задача создана. Сохранено в браузере.", exact=True)
             ).to_be_visible()
+            verify_metric(pg, "Личные задачи", 3)
+            print(profile, "created task, counter verified", flush=True)
+            route(pg, "tasks")
             pg.reload(wait_until="networkidle")
             expect(sw).to_have_attribute("aria-checked", "false")
             sand = ensure_on(pg, sw)
@@ -295,6 +582,12 @@ def run(browser, url, profile, out):
             expect(
                 pg.get_by_text("Статус обновлён. Сохранено в браузере.", exact=True)
             ).to_be_visible()
+            verify_metric(pg, "Личные задачи", 2)
+            print(profile, "completed task, counter verified", flush=True)
+            checks.append(
+                "metric labels expose real committed count immediately, visual counter settles to it after create/complete"
+            )
+            route(pg, "tasks")
             pg.reload(wait_until="networkidle")
             sand = ensure_on(pg, sw)
             expect(cb).to_have_attribute("aria-checked", "true")
@@ -423,6 +716,8 @@ def run(browser, url, profile, out):
                 30,
             )
             info["sand_collision_sample"] = samples
+            if profile in ("desktop", "mobile"):
+                check_route_gust(pg, sand, profile, out, info, checks)
             screenshot(pg, out / f"{profile}-sand-collisions.png")
             checks.append(
                 "real particles hit and leave visible deposits on marked surfaces"
@@ -496,6 +791,10 @@ def run(browser, url, profile, out):
             assert (
                 pg.evaluate("window.__qaPaints") == h0
             ), "hidden page still paints dust"
+            route(pg, "planner")
+            assert not pg.locator(".arb-dashboard").get_attribute(
+                "data-route-transition"
+            ), "hidden route animation started"
             # Inactive overlay must be unmounted or explicitly paused.
             assert not pg.locator(".ar-sand-haze").count() or pg.locator(
                 ".ar-sand-haze"
@@ -508,7 +807,12 @@ def run(browser, url, profile, out):
                 lambda: pg.evaluate("window.__qaPaints") > h0,
                 "dust resumes after visibility signal",
             )
-            checks.append("hidden page pauses canvas; resume on visibility")
+            assert (
+                float(sand.get_attribute("data-gusts") or 0) == 0
+            ), "hidden route queued gust on resume"
+            checks.append(
+                "hidden page pauses canvas, skips route animation/gust; resume without replay"
+            )
         route(pg, "overview")
         pg.evaluate("scrollTo(0,0)")
         pg.wait_for_timeout(250)
@@ -612,9 +916,18 @@ def run(browser, url, profile, out):
         checks.append("no failed resources, uncaught errors or third-party requests")
         return info
     except Exception as e:
+        import traceback
+
         info["failure"] = str(e)
-        pg.screenshot(path=str(out / f"{profile}-failure.png"), timeout=20000)
-        (out / f"{profile}-failure.txt").write_text(pg.locator("body").inner_text())
+        info["failure_traceback"] = traceback.format_exc()
+        print(profile, "failure:", info["failure_traceback"], flush=True)
+        (out / f"{profile}-failure.txt").write_text(info["failure_traceback"])
+        # Failure evidence must not disappear if the compositing process is
+        # stalled and cannot produce a screenshot under software rendering.
+        try:
+            pg.screenshot(path=str(out / f"{profile}-failure.png"), timeout=12000)
+        except Exception as capture_error:
+            info["failure_screenshot_error"] = str(capture_error)
         return info
     finally:
         cx.close()

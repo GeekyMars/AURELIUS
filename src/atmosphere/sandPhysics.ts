@@ -11,6 +11,7 @@ export interface Grain {
   anchor:number; u:number; rest:number; shaded:boolean
 }
 export const MAX_SURFACES=60
+export const GUST_SECONDS=.620
 const BIN=72, EDGE=-24, MAX_GRAINS=940
 const LIMITS={
   high:{density:.00083,min:270,max:MAX_GRAINS},
@@ -33,6 +34,18 @@ export class SandPhysics {
   deposits=0
   releases=0
   settled=0
+  // Only transient, mount-local counters and scalars. No navigation history.
+  gusts=0
+  releasedByGust=0
+  gustCoalesced=0
+  gustDirection:1|-1=1
+  private gustRemaining=0
+  get gustActive(){return this.gustRemaining>0}
+  get gustStrength(){
+    if(!this.gustActive)return 0
+    const age=1-this.gustRemaining/GUST_SECONDS
+    return Math.max(0,Math.sin(Math.PI*age))**.62
+  }
   surfaces:Surface[]=[]
   private state:number
   private bins:Surface[][]=[]
@@ -53,6 +66,12 @@ export class SandPhysics {
     p.depth=d;p.radius=.32+d*.64+r*.24;p.phase=this.random()*Math.PI*2;p.tone=Math.floor(this.random()*3)
     p.vx=24+d*90+this.random()*23;p.vy=11+d*32+this.random()*25
     p.anchor=-1;p.u=0;p.rest=0;p.shaded=false
+    // During the brief reverse wind, returning grains enter from its actual
+    // upwind boundary instead of teleporting to the normal windward edge.
+    if(!initial&&this.gustActive&&this.gustDirection<0){
+      p.x=entry>.14?this.width+18-this.random()*7:p.x
+      p.vx=-Math.abs(p.vx)
+    }
   }
   resize(width:number,height:number){
     const w=Math.max(1,width),h=Math.max(1,height)
@@ -119,6 +138,20 @@ export class SandPhysics {
     p.vx=35+p.depth*95;p.vy=-(12+p.depth*42);p.y-=2
     if(stat)this.releases++
   }
+  /** Re-entrain existing deposits before the next layout measurement. A rapid
+   * route sequence coalesces into this pulse; it never restarts its deadline. */
+  startGust(direction:number){
+    if(this.gustActive){this.gustCoalesced++;return false}
+    this.gustDirection=direction<0?-1:1
+    this.gustRemaining=GUST_SECONDS;this.gusts++
+    for(const p of this.grains)if(p.anchor>=0){
+      this.leave(p);this.releasedByGust++
+      p.vx=this.gustDirection*(113+p.depth*144)
+      p.vy=-(42+p.depth*37)
+    }
+    return true
+  }
+  cancelGust(){this.gustRemaining=0}
   private localWind(p:Grain,pointer?:WindDisturbance):number{
     if(!pointer||pointer.age>.65)return 0
     // A very local ephemeral deviation; no pointer trace or historical samples.
@@ -130,6 +163,10 @@ export class SandPhysics {
     if(dt===0)return
     this.time+=dt
     const t=this.time,gust=Math.sin(t*.58)*.64+Math.sin(t*1.41)*.36
+    this.gustRemaining=Math.max(0,this.gustRemaining-dt)
+    const pulse=this.gustStrength
+    const gustWind=this.gustDirection*pulse
+
     for(const p of this.grains){
       const wake=this.localWind(p,pointer)
       if(p.anchor>=0){
@@ -145,9 +182,14 @@ export class SandPhysics {
       const wind=28+p.depth*94+gust*(17+p.depth*38)+9*Math.sin(p.phase+t*1.3+p.y*.021)
       const eddy=18*Math.sin(t*.76+p.phase+p.x*.010)-9*Math.sin(t*1.29+p.y*.017)
       const away=pointer&&wake>0?(p.x<pointer.x?-1:1)*wake:0
-      p.vx+=(wind+p.depth*2+away*108-p.vx)*Math.min(1,dt*1.75)
-      p.vy+=(23+p.depth*26+eddy+(pointer&&wake>0?(p.y<pointer.y?-85:44)*wake:0)-p.vy)*Math.min(1,dt*2)
-      p.vx=clamp(p.vx,-38,220);p.vy=clamp(p.vy,-74,108)
+      const pulseWind=pulse>0?gustWind*(198+p.depth*170)-wind*pulse*.92:0
+      // Preserve the original wind clamp in normal operation. Velocity
+      // admitted by the short pulse can decay naturally afterward.
+      const minX=pulse>0?-276:Math.min(-38,p.vx),maxX=pulse>0?276:Math.max(220,p.vx)
+      const minY=pulse>0?-83:Math.min(-74,p.vy)
+      p.vx+=(wind+p.depth*2+away*108+pulseWind-p.vx)*Math.min(1,dt*(1.75+pulse*5.2))
+      p.vy+=(23+p.depth*26+eddy-48*pulse+(pointer&&wake>0?(p.y<pointer.y?-85:44)*wake:0)-p.vy)*Math.min(1,dt*(2+pulse*1.4))
+      p.vx=clamp(p.vx,minX,maxX);p.vy=clamp(p.vy,minY,108)
       const ox=p.x,oy=p.y,dx=p.vx*dt,dy=p.vy*dt,nx=ox+dx,ny=oy+dy
       // Only nearby y bands. Deduplicate their shared collider by id-independent
       // min-impact selection; no set allocation for each moving grain.
@@ -177,7 +219,7 @@ export class SandPhysics {
         if(p.depth<.12){p.x=nx;p.y=ny}
         else {
           this.impacts++;p.x=ox+dx*at;p.y=oy+dy*at;p.shaded=false
-          if(side===0&&p.vy<100&&this.count(hit.id)<capacity(hit)&&this.settled<this.grains.length*.16&&(gust<.82||this.random()<.54)){
+          if(side===0&&p.vy<100&&pulse<.74&&this.count(hit.id)<capacity(hit)&&this.settled<this.grains.length*.16&&(gust<.82||this.random()<.54)){
             this.restOn(p,hit,p.x)
           }else if(side===0){
             p.y-=.8;p.vy=-Math.max(14,p.vy*.42)*(1+p.depth*.6);p.vx*=.81

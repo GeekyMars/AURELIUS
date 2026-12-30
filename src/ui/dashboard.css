@@ -6,6 +6,8 @@
   --ar-hair: rgba(207, 187, 154, 0.21);
   --ar-hover: rgba(218, 187, 132, 0.08);
   --ar-base: #171918;
+  --ar-panel-pad: clamp(13px, 1.4vw, 20px);
+  --ar-panel-gap: clamp(10px, 1.3vw, 18px);
   font-family:
     system-ui,
     -apple-system,
@@ -111,19 +113,17 @@
 .ar-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--ar-hair);
-  margin: 0 0 22px;
+  gap: var(--ar-panel-gap);
+  margin: 0 0 var(--ar-panel-gap);
 }
 .ar-metrics button {
   position: relative;
   text-align: left;
-  border: none;
-  border-right: 1px solid var(--ar-hair);
-  padding: 18px 22px 18px 14px;
+  border: 1px solid var(--ar-hair);
+  background: var(--ar-base);
+  padding: var(--ar-panel-pad);
   min-width: 0;
-}
-.ar-metrics button:last-child {
-  border-right: 0;
+  min-height: 105px;
 }
 .ar-metrics button:hover,
 .ar-dash .ar-link:hover,
@@ -151,7 +151,7 @@
     serif;
   letter-spacing: -0.06em;
   margin-top: 8px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .ar-metrics button i {
   position: absolute;
@@ -160,12 +160,15 @@
   color: var(--ar-muted);
   font-style: normal;
 }
+.ar-metrics button i svg {
+  display: block;
+}
 .ar-overview-grid,
 .ar-plan-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  gap: 18px;
-  margin: 0 0 18px;
+  gap: var(--ar-panel-gap);
+  margin: 0 0 var(--ar-panel-gap);
 }
 .ar-atlas {
   position: relative;
@@ -193,7 +196,7 @@
   z-index: -2;
 }
 .ar-atlas-caption {
-  padding: 20px 20px 0;
+  padding: var(--ar-panel-pad) var(--ar-panel-pad) 0;
 }
 .ar-dash .ar-atlas-caption h3 {
   margin-top: 5px;
@@ -205,7 +208,7 @@
 }
 .ar-atlas-bottom {
   position: absolute;
-  inset: auto 16px 13px 20px;
+  inset: auto var(--ar-panel-pad) var(--ar-panel-pad) var(--ar-panel-pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -226,7 +229,7 @@
   min-width: 0;
 }
 .ar-register {
-  padding: 16px 19px;
+  padding: var(--ar-panel-pad);
 }
 .ar-vhead,
 .ar-line,
@@ -442,7 +445,7 @@
   color-scheme: dark;
 }
 .ar-task-form {
-  padding: 16px 18px;
+  padding: var(--ar-panel-pad);
   background: #1c211e;
   border: 1px solid var(--ar-hair);
   margin: 0 0 14px;
@@ -513,8 +516,8 @@
   display: grid;
   place-items: center;
   color: var(--ar-light);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
 }
 .ar-tag {
   display: inline-flex;
@@ -591,10 +594,10 @@
 .ar-projects {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
-  gap: 13px;
+  gap: var(--ar-panel-gap);
 }
 .ar-project {
-  padding: 18px;
+  padding: var(--ar-panel-pad);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -784,7 +787,7 @@
     min-height: 202px;
   }
   .ar-metrics button {
-    padding: 12px 9px;
+    padding: var(--ar-panel-pad);
   }
   .ar-metrics button span {
     font-size: 0.7rem;
@@ -793,9 +796,6 @@
   .ar-metrics button i {
     bottom: 13px;
     right: 8px;
-  }
-  .ar-register {
-    padding: 13px;
   }
 }
 @media (max-width: 550px) {
@@ -821,11 +821,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 14px;
   }
-  .ar-metrics button:nth-child(2) {
-    border-right: 0;
-  }
-  .ar-metrics button:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--ar-hair);
+  .ar-metrics button {
+    min-height: 90px;
   }
   .ar-metrics button strong {
     font-size: 2.1rem;
@@ -839,7 +836,7 @@
   }
   .ar-dash .ar-task-row {
     display: grid;
-    grid-template-columns: 25px minmax(0, 1fr) 36px 36px;
+    grid-template-columns: 25px minmax(0, 1fr) 40px 40px;
     gap: 6px;
   }
   .ar-task-row > .ar-tag {
@@ -865,9 +862,6 @@
   }
   .ar-record > .ar-tag {
     margin-left: auto;
-  }
-  .ar-task-form {
-    padding: 12px;
   }
   .ar-tools .ar-select {
     max-width: 100%;
@@ -964,7 +958,7 @@
 /* Individual metric tiles: meaningful, separated impact ledges for sand. */
 .arb-shell[data-cinema="on"] .ar-dash .ar-metrics {
   border: 0;
-  gap: clamp(8px, 1.15vw, 16px);
+  gap: var(--ar-panel-gap);
 }
 .arb-shell[data-cinema="on"] .ar-dash [data-sand-surface] {
   border: 1px solid #b86a3c68;

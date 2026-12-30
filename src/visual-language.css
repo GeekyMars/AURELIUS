@@ -1,0 +1,411 @@
+/*
+ * AURELIUS / obsidian and copper.
+ * Last-loaded appearance layer. Existing app/dashboard sheets own geometry,
+ * document flow, typography scale, and semantics; these tokens describe
+ * shared materials, tactile controls and one short activation accent.
+ * No external assets, filters or continuous animation in this layer.
+ */
+.arb-shell[data-cinema] {
+  --aur-text: #f3eadc;
+  --aur-muted: #c3b5a2;
+  --aur-metal: #b3875a;
+  --aur-metal-light: #e4b57c;
+  --aur-accent: #ecc08b;
+  --aur-hair: #a27b5554;
+  --aur-surface: #100e0d;
+  --aur-raised: linear-gradient(168deg, #29231d, #191614 54%, #100e0c);
+  --aur-raised-hover: linear-gradient(168deg, #3b2d20, #211912 62%, #18130f);
+  --aur-panel-fill:
+    linear-gradient(145deg, #d7a2680c, transparent 47%),
+    linear-gradient(180deg, #211b16, #141211 60%, #100e0d);
+  --aur-panel-rim: #9c79555c;
+  --aur-panel-shadow: inset 0 1px 0 #e8ba7a13, 0 6px 21px #00000027;
+  --aur-control-rim: #9b775e9c;
+  --aur-control-shadow: inset 0 1px 0 #e3b67b20, inset 0 -2px 3px #00000024, 0 2px 4px #00000033;
+  --aur-control-hover-shadow: inset 0 1px 0 #f0c2833d, 0 3px 8px #00000049;
+  --aur-control-press-shadow: inset 0 2px 5px #0008, 0 0 0 1px #e9b57916;
+  --aur-primary: linear-gradient(156deg, #f8d7a4 0%, #e6b983 42%, #c48e54 100%);
+  --aur-primary-hover: linear-gradient(156deg, #ffeabf 0%, #f5ca91 49%, #d7a063 100%);
+  --aur-primary-ink: #211408;
+  --aur-primary-rim: #e4bc85;
+  --aur-sheen: #ffdf9a43;
+  --aur-focus: #ffd49a;
+  --aur-radius: 4px;
+  --aur-timing: 240ms;
+  --aur-ease: cubic-bezier(.2,.72,.26,1);
+  --arb-gold: var(--aur-accent);
+  --arb-muted: var(--aur-muted);
+  --arb-line: var(--aur-hair);
+  color: var(--aur-text);
+}
+.arb-shell[data-cinema='off'] {
+  background: radial-gradient(ellipse at 82% -13%, #33251b38 0%, transparent 58%), #100f0e;
+}
+.arb-shell[data-cinema='on'] {
+  --aur-text: #fff1df;
+  --aur-muted: #dfc1a8;
+  --aur-metal: #d98b52;
+  --aur-metal-light: #ffc184;
+  --aur-accent: #ffb870;
+  --aur-hair: #eb9a6d55;
+  --aur-surface: #0c0604;
+  --aur-raised: linear-gradient(160deg, #372117, #1d100b 55%, #100806);
+  --aur-raised-hover: linear-gradient(160deg, #51301a, #2a160c 53%, #190d08);
+  --aur-panel-fill:
+    linear-gradient(145deg, #e7823323 0%, transparent 43%),
+    linear-gradient(180deg, #180c07c9, #070403d6 66%, #060302e2);
+  --aur-panel-rim: #d68c5c71;
+  --aur-panel-shadow: inset 0 1px 1px #ffb67525, inset 0 -9px 24px #00000025, 0 6px 22px #09030160;
+  --aur-control-rim: #cc895cb3;
+  --aur-control-shadow: inset 0 1px 1px #ffbc7b32, inset 0 -2px 4px #02010160, 0 3px 6px #0006;
+  --aur-control-hover-shadow: inset 0 1px 1px #ffc8944d, 0 0 19px #e8843438, 0 3px 9px #0006;
+  --aur-control-press-shadow: inset 0 2px 5px #0009, 0 0 9px #f7a35030;
+  --aur-primary: linear-gradient(156deg, #ffdbad 0%, #f1b77b 42%, #d18a45 100%);
+  --aur-primary-hover: linear-gradient(156deg, #ffe7c0, #ffc78e 44%, #df9b55);
+  --aur-primary-rim: #ffce99;
+  --aur-sheen: #ffe1af5c;
+}
+
+/* Shared palette. A single set of surfaces is recognizably AURELIUS in both modes. */
+.arb-shell[data-cinema] .ar-dash {
+  --ar-text: var(--aur-text);
+  --ar-light: var(--aur-muted);
+  --ar-muted: var(--aur-muted);
+  --ar-brass: var(--aur-accent);
+  --ar-hair: var(--aur-hair);
+  --ar-hover: #d18c461c;
+  --ar-base: var(--aur-surface);
+  color: var(--aur-text);
+}
+.arb-shell[data-cinema] .ar-dash [data-sand-surface],
+.arb-shell[data-cinema] .arb-atlas,
+.arb-shell[data-cinema] .arb-expedition {
+  border-radius: var(--aur-radius);
+  border: 1px solid var(--aur-panel-rim);
+  border-top-color: var(--aur-metal);
+  background: var(--aur-panel-fill);
+  box-shadow: var(--aur-panel-shadow);
+}
+/* Card composition stays intact; atmosphere shows through the open gaps. */
+.arb-shell[data-cinema] .ar-dash .ar-atlas {
+  background:
+    radial-gradient(ellipse at 65% 30%, #9a5c2c50, transparent 62%),
+    var(--aur-panel-fill);
+}
+.arb-shell[data-cinema='off'] .arb-topbar {
+  background: linear-gradient(180deg, #1f1915a0, #120e0b40);
+}
+.arb-shell[data-cinema='on'] .arb-topbar {
+  background: linear-gradient(180deg, #0d0705dd, #1509068c);
+}
+.arb-shell[data-cinema] .arb-topbar,
+.arb-shell[data-cinema] .arb-footer {
+  border-color: var(--aur-hair);
+}
+.arb-shell[data-cinema] .arb-nav {
+  border-radius: var(--aur-radius);
+  border: 1px solid var(--aur-panel-rim);
+  background: var(--aur-panel-fill);
+  scrollbar-color: var(--aur-metal) transparent;
+  box-shadow: var(--aur-panel-shadow);
+}
+.arb-shell[data-cinema] .arb-nav a {
+  position: relative;
+  color: var(--aur-muted);
+  background: transparent;
+  border-radius: max(0px, calc(var(--aur-radius) - 1px));
+  transition: color var(--aur-timing), background-color var(--aur-timing), box-shadow var(--aur-timing);
+}
+.arb-shell[data-cinema] .arb-nav a:hover {
+  background: transparent;
+  color: var(--aur-muted);
+}
+.arb-shell[data-cinema] .arb-nav a[aria-current='page'] {
+  color: var(--aur-text);
+  background: linear-gradient(180deg, #d39a5530, #a9692912);
+  box-shadow: inset 0 1px 0 #ffce892d;
+}
+.arb-shell[data-cinema] .arb-nav a[aria-current='page']::after {
+  /* The measured, movable rail is owned by App, not one underline per tab. */
+  content: none;
+}
+.arb-shell[data-cinema] .arb-nav-indicator {
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--aur-metal-light) 14%, var(--aur-accent) 72%, transparent);
+  box-shadow: 0 0 6px #daa86b60;
+  pointer-events: none;
+}
+.arb-shell[data-cinema='on'] .arb-nav-indicator {
+  box-shadow: 0 0 10px #f9943b91;
+}
+
+/* Control roles are material variables, not unrelated colors by component. */
+.arb-shell[data-cinema] :is(button.arb-switch, button.arb-button),
+.arb-shell[data-cinema] .ar-dash :where(
+  .ar-btn, .ar-btn-primary, .ar-icon-btn, .ar-checkbox,
+  .ar-link, .ar-calendar-nav button, .ar-cal-grid button, .ar-chat button
+) {
+  --aur-button-fill: var(--aur-raised);
+  --aur-button-hover: var(--aur-raised-hover);
+  --aur-button-rim: var(--aur-control-rim);
+  --aur-button-edge: var(--aur-metal);
+  --aur-button-ink: var(--aur-text);
+  --aur-button-shadow: var(--aur-control-shadow);
+  --aur-button-hover-shadow: var(--aur-control-hover-shadow);
+  --aur-button-sheen: var(--aur-sheen);
+}
+.arb-shell[data-cinema] .arb-expedition .arb-enter-scene,
+.arb-shell[data-cinema] .ar-dash .ar-btn-primary,
+.arb-shell[data-cinema] .ar-dash .ar-cal-grid button.is-active {
+  --aur-button-fill: var(--aur-primary);
+  --aur-button-hover: var(--aur-primary-hover);
+  --aur-button-rim: var(--aur-primary-rim);
+  --aur-button-edge: #ffe2af;
+  --aur-button-ink: var(--aur-primary-ink);
+  --aur-button-shadow: inset 0 1px 0 #fff4d58c, inset 0 -2px 4px #9a51153d, 0 3px 7px #0005;
+  --aur-button-hover-shadow: inset 0 1px 1px #fff3daaf, 0 3px 12px #dc984632;
+  --aur-button-sheen: #fff8dc65;
+  font-weight: 650;
+}
+.arb-shell[data-cinema] .ar-dash :where(.ar-link, .ar-chat button, .ar-cal-grid button:not(.is-active)) {
+  --aur-button-fill: transparent;
+  --aur-button-hover: linear-gradient(170deg, #b37b3f22, #c7934b08);
+  --aur-button-rim: transparent;
+  --aur-button-edge: transparent;
+  --aur-button-ink: var(--aur-text);
+  --aur-button-shadow: none;
+  --aur-button-hover-shadow: inset 0 1px 0 #fbc7861d;
+}
+.arb-shell[data-cinema] .ar-dash .ar-link {
+  --aur-button-ink: var(--aur-accent);
+}
+.arb-shell[data-cinema] .ar-dash .ar-btn.ar-danger {
+  --aur-button-rim: #b56d568c;
+  --aur-button-edge: #d58e76;
+  --aur-button-ink: #ffd0be;
+}
+.arb-shell[data-cinema] .ar-dash .ar-checkbox[aria-checked='true'] {
+  --aur-button-fill: linear-gradient(155deg, #d1e6c6, #a0bb98);
+  --aur-button-hover: linear-gradient(155deg, #e0f0d7, #b6d2aa);
+  --aur-button-rim: #c2d6b8;
+  --aur-button-edge: #e4f0d7;
+  --aur-button-ink: #132411;
+  --aur-button-shadow: inset 0 1px 0 #f4ffec80;
+}
+.arb-shell[data-cinema] :is(.arb-main, .arb-theater) :is(.arb-button, .arb-switch):not(:disabled),
+.arb-shell[data-cinema] .ar-dash :is(
+  .ar-btn, .ar-btn-primary, .ar-icon-btn, .ar-checkbox,
+  .ar-link, .ar-calendar-nav button, .ar-cal-grid button, .ar-chat button
+):not(:disabled) {
+  /* Intentionally match legacy hover specificity; hover itself is fine-pointer only. */
+  color: var(--aur-button-ink);
+  background: var(--aur-button-fill);
+  border: 1px solid var(--aur-button-rim);
+  border-top-color: var(--aur-button-edge);
+  border-radius: var(--aur-radius);
+  box-shadow: var(--aur-button-shadow);
+  text-shadow: none;
+  position: relative;
+  touch-action: manipulation;
+  transition: border-color var(--aur-timing) var(--aur-ease),
+    color var(--aur-timing) var(--aur-ease), box-shadow var(--aur-timing) var(--aur-ease);
+}
+.arb-shell[data-cinema] :is(.arb-main, .arb-theater) .arb-switch {
+  border-radius: var(--aur-radius);
+}
+.arb-shell[data-cinema] .arb-switch[aria-checked='true'] {
+  --aur-button-rim: var(--aur-metal-light);
+  --aur-button-edge: var(--aur-metal-light);
+}
+.arb-shell[data-cinema] .arb-switch .arb-switch-track {
+  background: #433529;
+  box-shadow: inset 0 1px 3px #0008, inset 0 0 0 1px #a988636a;
+}
+.arb-shell[data-cinema] .arb-switch .arb-switch-track i {
+  background: #e1ccaf;
+  box-shadow: 0 1px 3px #0007;
+  transition: transform var(--aur-timing) var(--aur-ease);
+}
+.arb-shell[data-cinema] .arb-switch[aria-checked='true'] .arb-switch-track {
+  background: var(--aur-primary);
+  box-shadow: inset 0 1px 0 #fff3c780;
+}
+.arb-shell[data-cinema] .arb-switch[aria-checked='true'] .arb-switch-track i {
+  background: #342010;
+}
+.arb-shell[data-cinema] .arb-enter-scene span,
+.arb-shell[data-cinema] .ar-dash .ar-btn-primary svg {
+  color: inherit;
+}
+
+/* Metric tiles are controls and impact surfaces: never scale or move them. */
+.arb-shell[data-cinema] .ar-dash .ar-metrics button:not(:disabled) {
+  --aur-button-sheen: var(--aur-sheen);
+  color: var(--aur-text);
+  background: var(--aur-panel-fill);
+  border: 1px solid var(--aur-panel-rim);
+  border-top-color: var(--aur-metal);
+  border-radius: var(--aur-radius);
+  box-shadow: var(--aur-panel-shadow);
+  transition: border-color var(--aur-timing), box-shadow var(--aur-timing);
+  touch-action: manipulation;
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button span {
+  color: var(--aur-muted);
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button strong {
+  color: var(--aur-text);
+}
+.arb-shell[data-cinema='on'] .ar-dash .ar-metrics button strong {
+  text-shadow: 0 1px 2px #0009, 0 0 17px #e58b3b40;
+}
+.arb-shell[data-cinema] .ar-dash .ar-metrics button i {
+  color: var(--aur-accent);
+}
+
+/* Inputs, including native selects, retain their native affordances. */
+.arb-shell[data-cinema] .ar-dash :is(.ar-search, .ar-field input, select),
+.arb-shell[data-cinema] :is(.arb-main, .arb-theater) .arb-quality select {
+  color: var(--aur-text);
+  background: linear-gradient(180deg, #090605, var(--aur-surface));
+  border: 1px solid var(--aur-control-rim);
+  border-radius: var(--aur-radius);
+  box-shadow: inset 0 1px 3px #0007;
+  text-shadow: none;
+  transition: border-color var(--aur-timing), box-shadow var(--aur-timing);
+}
+.arb-shell[data-cinema] .ar-dash .ar-search input {
+  color: var(--aur-text);
+  background: none;
+  box-shadow: none;
+}
+.arb-shell[data-cinema] .ar-dash .ar-search:focus-within {
+  border-color: var(--aur-metal-light);
+  box-shadow: inset 0 1px 3px #0005, 0 0 0 1px #eeb77729;
+}
+.arb-shell[data-cinema] .ar-dash :is(.ar-search input, .ar-field input)::placeholder {
+  color: var(--aur-muted);
+}
+.arb-shell[data-cinema] .ar-dash .ar-task-form {
+  border-radius: var(--aur-radius);
+  border-color: var(--aur-panel-rim);
+  background: var(--aur-panel-fill);
+  box-shadow: var(--aur-panel-shadow);
+}
+.arb-shell[data-cinema] .ar-dash :is(.ar-confirm, .ar-saving, .ar-tag, .ar-source) {
+  border-radius: var(--aur-radius);
+}
+
+/* Fine-pointer hover does not leave stuck highlights on touch devices. */
+@media (hover: hover) and (pointer: fine) {
+  .arb-shell[data-cinema] :is(.arb-main, .arb-theater) :is(.arb-button, .arb-switch):not(:disabled):hover:not(:active),
+  .arb-shell[data-cinema] .ar-dash :is(
+    .ar-btn, .ar-btn-primary, .ar-icon-btn, .ar-checkbox,
+    .ar-link, .ar-calendar-nav button, .ar-cal-grid button, .ar-chat button
+  ):not(:disabled):hover:not(:active) {
+    color: var(--aur-button-ink);
+    background: var(--aur-button-hover);
+    border-color: var(--aur-metal-light);
+    box-shadow: var(--aur-button-hover-shadow);
+  }
+  .arb-shell[data-cinema] .ar-dash .ar-metrics button:not(:disabled):hover:not(:active) {
+    border-color: var(--aur-metal-light);
+    box-shadow: inset 0 1px 1px #ffbc7540, var(--aur-control-hover-shadow);
+  }
+  .arb-shell[data-cinema] .arb-nav a:hover:not([aria-current='page']):not(:active) {
+    color: var(--aur-text);
+    background: #d79b5a19;
+  }
+}
+.arb-shell[data-cinema] :is(.arb-main, .arb-theater) :is(.arb-button, .arb-switch):not(:disabled):active,
+.arb-shell[data-cinema] .ar-dash :is(
+  .ar-btn, .ar-btn-primary, .ar-icon-btn, .ar-checkbox,
+  .ar-link, .ar-calendar-nav button, .ar-cal-grid button, .ar-chat button, .ar-metrics button
+):not(:disabled):active,
+.arb-shell[data-cinema] .arb-nav a:active {
+  box-shadow: var(--aur-control-press-shadow);
+  border-color: var(--aur-metal-light);
+  /* Press feedback is immediate, even on a tap shorter than a frame;
+     the standard 240ms easing resumes naturally on release. */
+  transition-duration: 0ms;
+}
+.arb-shell[data-cinema] :is(.arb-main, .arb-theater) :is(.arb-button,.arb-switch):disabled,
+.arb-shell[data-cinema] .ar-dash :is(button, input, select):disabled {
+  opacity: .58;
+  cursor: not-allowed;
+  transition: none;
+  box-shadow: none;
+}
+.arb-shell[data-cinema] :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--aur-focus);
+  outline-offset: 3px;
+}
+.arb-shell[data-cinema] .arb-nav a:focus-visible {
+  outline-offset: -3px;
+}
+
+/*
+ * The app's delegated click handler marks only the activated control.
+ * A narrow, translucent reflection travels once along its bevel. It never
+ * moves the button, changes its hit box, or obscures the inscription.
+ */
+@keyframes aur-metal-glint {
+  0% { background-position: 155% 50%; opacity: 0; }
+  14% { opacity: .68; }
+  69% { opacity: .48; }
+  100% { background-position: -65% 50%; opacity: 0; }
+}
+.arb-shell[data-cinema] :is(
+  .arb-button, .arb-switch, .arb-nav a,
+  .ar-metrics button, .ar-btn, .ar-btn-primary, .ar-icon-btn,
+  .ar-link, .ar-checkbox, .ar-calendar-nav button, .ar-cal-grid button, .ar-chat button
+)[data-aur-flash]:not(:disabled)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  background-image: linear-gradient(112deg, transparent 39%, var(--aur-button-sheen, var(--aur-sheen)) 48%, #fff0cc12 51%, transparent 60%);
+  background-repeat: no-repeat;
+  background-size: 245% 100%;
+  animation: aur-metal-glint 320ms var(--aur-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arb-shell[data-cinema] :is(button,a,input,select,.arb-switch-track i) {
+    transition: none !important;
+  }
+  .arb-shell[data-cinema] [data-aur-flash]::before {
+    animation: none !important;
+    content: none !important;
+  }
+  .arb-shell[data-cinema] .ar-search {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .arb-shell[data-cinema] :is(button, select, input, .arb-nav a, [data-sand-surface]) {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border-color: ButtonText !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+  }
+  .arb-shell[data-cinema] :is(.arb-nav-indicator, .arb-switch-track) {
+    background: Highlight !important;
+    box-shadow: none !important;
+  }
+  .arb-shell[data-cinema] :is(.ar-btn-primary, .arb-enter-scene, [aria-current='page'], .is-active, .ar-checkbox[aria-checked='true']) {
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    forced-color-adjust: auto;
+  }
+  .arb-shell[data-cinema] :is(button,a,input,select):focus-visible {
+    outline-color: Highlight !important;
+  }
+  .arb-shell[data-cinema] [data-aur-flash]::before {
+    content: none;
+  }
+}
