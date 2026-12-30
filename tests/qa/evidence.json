@@ -1,6 +1,13 @@
 {
-  "release": "0.1.0",
+  "release": "0.2.0",
+  "art": "Ember Meridian — sunset after the storm (A+B choice)",
   "tested_rendering": "software",
+  "unit_static": {
+    "data": 12,
+    "physics": 8,
+    "dist": 6,
+    "passed": 26
+  },
   "browser_qa": {
     "browser": "158.0.8127.0",
     "kind": "Headless Chromium, software WebGL. Viewport emulation, not real hardware.",
@@ -13,24 +20,71 @@
         ],
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+          "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
           "exported schema/records and valid import after explicit confirmation",
           "task create→reload→edit/complete→reload→delete via UI; invalid import preserves content",
           "explicit clear and demo reset via UI",
           "all 9 direct hash routes render without overflow",
-          "true WebGL draws, nonuniform rendered canvas",
-          "visually distinct animated frames",
-          "hidden visibility signal stops GPU draws and resumes on return",
-          "immersive dialog, Escape and focus return",
-          "switch off unmounts renderer and stops GL draws",
+          "actual 2D canvas bytes and draw-call counters change",
+          "real particles hit and leave visible deposits on marked surfaces",
+          "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+          "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+          "hidden page pauses canvas; resume on visibility",
+          "optional 3D true WebGL moving frames, 2D inactive behind modal",
+          "Escape returns focus, unmounts 3D, restores desert",
+          "OFF removes ambient layers and stops CPU/GL drawing",
           "ordinary again on fresh load",
           "no failed resources, uncaught errors or third-party requests"
         ],
         "errors": [],
         "bad_responses": [],
-        "pixel_stddev": 59.173,
-        "frame_difference": 6.332,
-        "additional_draw_calls": 3740,
-        "section_pixel_difference": 15.411
+        "sand_stats_start": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "133",
+          "impacts": "301",
+          "deposits": "157",
+          "settled": "43",
+          "releases": "114",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "full"
+        },
+        "sand_stats_end": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "183",
+          "impacts": "533",
+          "deposits": "234",
+          "settled": "117",
+          "releases": "117",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "full"
+        },
+        "sand_collision_sample": {
+          "surfaces": 9.0,
+          "impacts": 587.0,
+          "deposits": 239.0,
+          "settled": 118.0,
+          "pixels_near_surface": 698
+        },
+        "particle_counts": {
+          "high": 734.0,
+          "low": 257.0
+        },
+        "post_scroll_collision_sample": {
+          "surfaces": 3.0,
+          "impacts": 80.0,
+          "deposits": 51.0,
+          "settled": 38.0,
+          "pixels_near_surface": 183
+        },
+        "3d_pixel_stddev": 64.415,
+        "3d_frame_difference": 1.765,
+        "3d_additional_draw_calls": 3910
       },
       {
         "profile": "mobile",
@@ -40,20 +94,67 @@
         ],
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
-          "true WebGL draws, nonuniform rendered canvas",
-          "visually distinct animated frames",
-          "hidden visibility signal stops GPU draws and resumes on return",
-          "immersive dialog, Escape and focus return",
-          "switch off unmounts renderer and stops GL draws",
+          "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "actual 2D canvas bytes and draw-call counters change",
+          "real particles hit and leave visible deposits on marked surfaces",
+          "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+          "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+          "hidden page pauses canvas; resume on visibility",
+          "optional 3D true WebGL moving frames, 2D inactive behind modal",
+          "Escape returns focus, unmounts 3D, restores desert",
+          "OFF removes ambient layers and stops CPU/GL drawing",
           "ordinary again on fresh load",
           "no failed resources, uncaught errors or third-party requests"
         ],
         "errors": [],
         "bad_responses": [],
-        "pixel_stddev": 72.85,
-        "frame_difference": 4.461,
-        "additional_draw_calls": 4814,
-        "section_pixel_difference": 39.02
+        "sand_stats_start": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "85",
+          "impacts": "153",
+          "deposits": "52",
+          "settled": "45",
+          "releases": "7",
+          "surfaces": "8",
+          "particles": "278",
+          "pixels": "334836",
+          "motion": "full"
+        },
+        "sand_stats_end": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "136",
+          "impacts": "323",
+          "deposits": "69",
+          "settled": "45",
+          "releases": "24",
+          "surfaces": "8",
+          "particles": "278",
+          "pixels": "334836",
+          "motion": "full"
+        },
+        "sand_collision_sample": {
+          "surfaces": 8.0,
+          "impacts": 359.0,
+          "deposits": 76.0,
+          "settled": 45.0,
+          "pixels_near_surface": 327
+        },
+        "particle_counts": {
+          "high": 278.0,
+          "low": 130.0
+        },
+        "post_scroll_collision_sample": {
+          "surfaces": 3.0,
+          "impacts": 24.0,
+          "deposits": 15.0,
+          "settled": 10.0,
+          "pixels_near_surface": 44
+        },
+        "3d_pixel_stddev": 72.359,
+        "3d_frame_difference": 4.829,
+        "3d_additional_draw_calls": 4611
       },
       {
         "profile": "reduced",
@@ -63,23 +164,45 @@
         ],
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
-          "true WebGL draws, nonuniform rendered canvas",
-          "reduced motion: identical settled frames, zero new draw calls",
-          "nine sections give nine distinct stationary camera views",
-          "manual camera movement changes static reduced-motion composition",
-          "immersive dialog, Escape and focus return",
-          "switch off unmounts renderer and stops GL draws",
+          "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "reduced motion: static haze and sand framebuffer with zero new painting",
+          "optional 3D reduced-motion: static draws and intentional keyboard rotation",
+          "Escape returns focus, unmounts 3D, restores desert",
+          "OFF removes ambient layers and stops CPU/GL drawing",
           "ordinary again on fresh load",
           "no failed resources, uncaught errors or third-party requests"
         ],
         "errors": [],
         "bad_responses": [],
-        "pixel_stddev": 59.397,
-        "frame_difference": 0.0,
-        "additional_draw_calls": 0,
-        "settled_draw_delta": 0,
-        "settled_pixel_diff": 0.0,
-        "distinct_static_section_poses": 9
+        "sand_stats_start": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "2",
+          "impacts": "0",
+          "deposits": "0",
+          "settled": "0",
+          "releases": "0",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "reduced"
+        },
+        "sand_stats_end": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "2",
+          "impacts": "0",
+          "deposits": "0",
+          "settled": "0",
+          "releases": "0",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "reduced"
+        },
+        "3d_pixel_stddev": 64.388,
+        "3d_frame_difference": 0.0,
+        "3d_additional_draw_calls": 0
       },
       {
         "profile": "fallback",
@@ -89,19 +212,94 @@
         ],
         "checks": [
           "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
-          "WebGL unavailable: recover ordinary interface"
+          "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+          "actual 2D canvas bytes and draw-call counters change",
+          "real particles hit and leave visible deposits on marked surfaces",
+          "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+          "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+          "hidden page pauses canvas; resume on visibility",
+          "optional 3D unavailable: static fallback, full-page 2D otherwise usable",
+          "Escape returns focus, unmounts 3D, restores desert",
+          "OFF removes ambient layers and stops CPU/GL drawing",
+          "ordinary again on fresh load",
+          "no failed resources, uncaught errors or third-party requests"
         ],
         "errors": [],
-        "bad_responses": []
+        "bad_responses": [],
+        "sand_stats_start": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "102",
+          "impacts": "441",
+          "deposits": "138",
+          "settled": "118",
+          "releases": "20",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "full"
+        },
+        "sand_stats_end": {
+          "testid": "sand-field",
+          "active": "true",
+          "frame": "156",
+          "impacts": "792",
+          "deposits": "196",
+          "settled": "118",
+          "releases": "78",
+          "surfaces": "9",
+          "particles": "734",
+          "pixels": "884736",
+          "motion": "full"
+        },
+        "sand_collision_sample": {
+          "surfaces": 9.0,
+          "impacts": 882.0,
+          "deposits": 208.0,
+          "settled": 118.0,
+          "pixels_near_surface": 1141
+        },
+        "particle_counts": {
+          "high": 734.0,
+          "low": 257.0
+        },
+        "post_scroll_collision_sample": {
+          "surfaces": 3.0,
+          "impacts": 61.0,
+          "deposits": 45.0,
+          "settled": 38.0,
+          "pixels_near_surface": 199
+        }
       }
     ]
   },
-  "ordinary_layout": [
+  "responsive_layout": [
     {
       "viewport": [
         320,
         640
       ],
+      "cinema": false,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        320,
+        640
+      ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        393,
+        852
+      ],
+      "cinema": false,
       "checked_routes": 9,
       "overflow": false,
       "canvas_count": 0
@@ -111,6 +309,17 @@
         393,
         852
       ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "cinema": false,
       "checked_routes": 9,
       "overflow": false,
       "canvas_count": 0
@@ -120,6 +329,17 @@
         768,
         1024
       ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "cinema": false,
       "checked_routes": 9,
       "overflow": false,
       "canvas_count": 0
@@ -129,17 +349,37 @@
         1280,
         800
       ],
+      "cinema": true,
       "checked_routes": 9,
       "overflow": false,
-      "canvas_count": 0
+      "canvas_count": 1
     }
   ],
+  "frame_diagnostic": {
+    "method": "ambient: visible rAF callbacks with canvas clear/draw activity; software Chromium, new headless desktop context, DPR 1, high setting; no screenshot during sample",
+    "browser": "158.0.8127.0",
+    "viewport": [
+      1152,
+      768
+    ],
+    "window_s": 6,
+    "sample_count": 361,
+    "median_frame_ms": 16.7,
+    "p95_frame_ms": 16.7,
+    "mean_observed_frames_per_s": 60.0,
+    "physical_device": false
+  },
   "dist_sha256": {
-    "assets/CinemaScene-D55gOncb.js": "a429d554a3710f3709471a20f67f4f291f95d0599674c92173af9458e09db4a9",
+    "assets/CinemaScene-CTmogUrR.js": "6189f0aa7095b683ede71abf0c356402938860138765ee2f684a07cfe5252f75",
     "assets/CinemaScene-Q15BE1hB.css": "b070360283582a14b88fef682ef1935f0be555cb80287b8650d434a42422df38",
+    "assets/DesertBackdrop-CHrkGDe6.css": "5e9b58b2f2949318ce374b0e0f441f02c28b1c402511e094218677473a218733",
+    "assets/DesertBackdrop-Dh4G-y95.js": "78652eb65c0d435d6adfcc5553662847fb918fcf56ea0e5be7f4297484457635",
+    "assets/SandField-CzR9Odo2.css": "b219ffb4c573590afff7e50a1d589e52c59964fe04f1f4eac4b3c246fefeacea",
+    "assets/SandField-DJjBL65X.js": "9f3d4155fcb2f2820a8ad4cd028c3ff28c660ff50381134da9d5aac888e34f9e",
     "assets/armillary-dial.webp": "746220a4b6cadf99373ea962e9ce0d9513b6d55bfc4ef5dfabbec105935b73e7",
-    "assets/index-C0iqbUuV.css": "f63e57475f0434bb784df0f7fb05c4e8a4a8c523ed7ddb6e5a49dc6dfa59c007",
-    "assets/index-DMrG-GXj.js": "9c2caee57d07833d53f3e3563257dcc7aa32afd3a9432a565f1e505f0fe71442",
+    "assets/desert-dunes-mGHDxXlb.svg": "3bad35c13c1f07f62103a49bf43d75f530f72404aaa88752bb2c8d94caf9de50",
+    "assets/index-DmYHejse.js": "f7af12af9d635df5088b444828ce07086aae74585baf81fd41040444a75e0d45",
+    "assets/index-DprdZF4U.css": "7065c135947bf7dc6edfe455f37f7361d6cf344055fd7860fbe747675a517330",
     "assets/materials/basalt-color.webp": "6b6c3011d6a6b5d65b26aacffb79d0ad36ca6857c75a2b17a72fbe16f6bc966e",
     "assets/materials/basalt-normal.webp": "49e4cc5c81f7ac2fa7e03e73e7fc2b087d0f164235d99edf6d2dfcd90931c28b",
     "assets/materials/basalt-orm.webp": "2879c918b01936a54650c654f937d28b7724c7b634700c42fe74bd66dae0a727",
@@ -151,20 +391,6 @@
     "assets/materials/sand-orm.webp": "7e2c8609f395ec7f0d647f3fa659e3294ce1b3503c6296d5addaed524b0dcbf7",
     "assets/portal-relief.glb": "0ac16192f8d2fd4f4c5d405a152c499fce40fc77def9a2c309a650d55105b6b3",
     "assets/sky.webp": "58b3a411e32f67b6f83e9c758440cc112db1d1661d6e7ef9746722763ece626b",
-    "index.html": "3e85bda8d46406464d7c0db8668786c190a1d4011a5ba1ce72c81d720c0b61d3"
-  },
-  "frame_diagnostic": {
-    "method": "visible rAF callbacks with GL draw-call activity; software SwiftShader, new headless desktop context, DPR 1, high setting; no screenshot during sample",
-    "browser": "158.0.8127.0",
-    "viewport": [
-      1024,
-      768
-    ],
-    "window_s": 6,
-    "sample_count": 14,
-    "median_frame_ms": 399.95,
-    "p95_frame_ms": 766.7,
-    "mean_observed_frames_per_s": 2.24,
-    "physical_device": false
+    "index.html": "6c61021cdfee933afd747dca6767d847e0e4caa3c511ba621959c5475c6273c6"
   }
 }
