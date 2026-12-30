@@ -1,0 +1,971 @@
+{
+  "release": "0.3.1",
+  "base": "0.3.0",
+  "browser": "158.0.8127.0",
+  "unit_static_passed": 28,
+  "tested_rendering": "software",
+  "material": {
+    "profiles": [
+      {
+        "profile": "desktop",
+        "mode": "off",
+        "viewport": [
+          1152,
+          768
+        ],
+        "surfaces": [
+          {
+            "section": "overview",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              693.953125,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 1,
+            "rect_css_px": [
+              318.8125,
+              693.953125,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 2,
+            "rect_css_px": [
+              583.484375,
+              693.953125,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "984b14720d392850ce49b9ace66c6b8276c63caf726ed39a57d360974c99acd8",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 3,
+            "rect_css_px": [
+              848.15625,
+              693.953125,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 4,
+            "rect_css_px": [
+              54.140625,
+              816.328125,
+              534.15625,
+              242
+            ],
+            "texture_present": true,
+            "background_sha256": "6497e096e934837617ebc4b23b142afa610280e2ab47290d0d39fd6a9ca9ddf4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 5,
+            "rect_css_px": [
+              603.265625,
+              816.328125,
+              494.59375,
+              242
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "tasks",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              754.203125,
+              1043.71875,
+              276.03125
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              754.203125,
+              514.375,
+              178.921875
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 1,
+            "rect_css_px": [
+              583.484375,
+              754.203125,
+              514.375,
+              178.921875
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          }
+        ],
+        "baseline_min_label_contrast_sample": 8.84,
+        "baseline_min_large_contrast_sample": 14.9,
+        "new_min_label_contrast_sample": 8.26,
+        "new_min_large_contrast_sample": 13.91,
+        "forced_colors": {
+          "background": "none",
+          "before": "none",
+          "after": "none",
+          "outline": "solid"
+        }
+      },
+      {
+        "profile": "desktop",
+        "mode": "on",
+        "viewport": [
+          1152,
+          768
+        ],
+        "surfaces": [
+          {
+            "section": "overview",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              601,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 1,
+            "rect_css_px": [
+              318.8125,
+              601,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 2,
+            "rect_css_px": [
+              583.484375,
+              601,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "e355335850d81b623d22a9446a111ebab7ba78d68a24fa8168cac666cd78087b",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 3,
+            "rect_css_px": [
+              848.15625,
+              601,
+              249.703125,
+              107.40625
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 4,
+            "rect_css_px": [
+              54.140625,
+              723.375,
+              534.15625,
+              242
+            ],
+            "texture_present": true,
+            "background_sha256": "b5a0de5098545df11f7b1caf105a6cf6753603475f90d0219f84277a4c071520",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 5,
+            "rect_css_px": [
+              603.265625,
+              723.375,
+              494.59375,
+              242
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "tasks",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              661.25,
+              1043.71875,
+              276.03125
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 0,
+            "rect_css_px": [
+              54.140625,
+              661.25,
+              514.375,
+              178.921875
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 1,
+            "rect_css_px": [
+              583.484375,
+              661.25,
+              514.375,
+              178.921875
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          }
+        ],
+        "baseline_min_label_contrast_sample": 11.67,
+        "baseline_min_large_contrast_sample": 17.89,
+        "new_min_label_contrast_sample": 9.51,
+        "new_min_large_contrast_sample": 14.58,
+        "forced_colors": {
+          "background": "none",
+          "before": "none",
+          "after": "none",
+          "outline": "solid"
+        }
+      },
+      {
+        "profile": "mobile",
+        "mode": "off",
+        "viewport": [
+          393,
+          852
+        ],
+        "surfaces": [
+          {
+            "section": "overview",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              690.53125,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 1,
+            "rect_css_px": [
+              201.5,
+              690.53125,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 2,
+            "rect_css_px": [
+              16,
+              790.53125,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "984b14720d392850ce49b9ace66c6b8276c63caf726ed39a57d360974c99acd8",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 3,
+            "rect_css_px": [
+              201.5,
+              790.53125,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 4,
+            "rect_css_px": [
+              16,
+              894.53125,
+              361,
+              202
+            ],
+            "texture_present": true,
+            "background_sha256": "6497e096e934837617ebc4b23b142afa610280e2ab47290d0d39fd6a9ca9ddf4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 5,
+            "rect_css_px": [
+              16,
+              1108.53125,
+              361,
+              206.0625
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          },
+          {
+            "section": "tasks",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              799.21875,
+              361,
+              394.609375
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              799.21875,
+              361,
+              194.25
+            ],
+            "texture_present": true,
+            "background_sha256": "f2a54e04367e87735abc8ab1b12fdfe11a2e84c57c9f13af6e3e98755832613e",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 1,
+            "rect_css_px": [
+              16,
+              1003.46875,
+              361,
+              194.25
+            ],
+            "texture_present": true,
+            "background_sha256": "7e2dbdfc288685bc902584e0968810ed47fc096dd54105d844da6b93d3411196",
+            "active_animations": 0
+          }
+        ],
+        "baseline_min_label_contrast_sample": 8.78,
+        "baseline_min_large_contrast_sample": 14.8,
+        "new_min_label_contrast_sample": 8.25,
+        "new_min_large_contrast_sample": 13.9,
+        "forced_colors": {
+          "background": "none",
+          "before": "none",
+          "after": "none",
+          "outline": "solid"
+        }
+      },
+      {
+        "profile": "mobile",
+        "mode": "on",
+        "viewport": [
+          393,
+          852
+        ],
+        "surfaces": [
+          {
+            "section": "overview",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              615.859375,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 1,
+            "rect_css_px": [
+              201.5,
+              615.859375,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 2,
+            "rect_css_px": [
+              16,
+              715.859375,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "e355335850d81b623d22a9446a111ebab7ba78d68a24fa8168cac666cd78087b",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 3,
+            "rect_css_px": [
+              201.5,
+              715.859375,
+              175.5,
+              90
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 4,
+            "rect_css_px": [
+              16,
+              819.859375,
+              361,
+              202
+            ],
+            "texture_present": true,
+            "background_sha256": "b5a0de5098545df11f7b1caf105a6cf6753603475f90d0219f84277a4c071520",
+            "active_animations": 0
+          },
+          {
+            "section": "overview",
+            "index": 5,
+            "rect_css_px": [
+              16,
+              1033.859375,
+              361,
+              206.0625
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          },
+          {
+            "section": "tasks",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              724.546875,
+              361,
+              394.609375
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 0,
+            "rect_css_px": [
+              16,
+              724.546875,
+              361,
+              194.25
+            ],
+            "texture_present": true,
+            "background_sha256": "2527816683b7818a2e1348035a11816994c01e0cf415bbcf08d9a413aa8825cf",
+            "active_animations": 0
+          },
+          {
+            "section": "projects",
+            "index": 1,
+            "rect_css_px": [
+              16,
+              928.796875,
+              361,
+              194.25
+            ],
+            "texture_present": true,
+            "background_sha256": "9f82f54703dda184c77c51f1c5eb262e5b8dbfad374094f87e671bb0e4306bd4",
+            "active_animations": 0
+          }
+        ],
+        "baseline_min_label_contrast_sample": 11.06,
+        "baseline_min_large_contrast_sample": 16.95,
+        "new_min_label_contrast_sample": 9.31,
+        "new_min_large_contrast_sample": 14.28,
+        "forced_colors": {
+          "background": "none",
+          "before": "none",
+          "after": "none",
+          "outline": "solid"
+        }
+      }
+    ],
+    "geometry_comparison": {
+      "measured_surfaces": 36,
+      "maximum_absolute_geometry_delta_css_px": 0.0
+    },
+    "min_label_contrast_probe": 8.25,
+    "min_large_contrast_probe": 13.9,
+    "css_sizes": {
+      "baseline": {
+        "bytes": 48153,
+        "gzip_bytes": 10822
+      },
+      "final-dist": {
+        "bytes": 61510,
+        "gzip_bytes": 14026
+      }
+    }
+  },
+  "browser_regression": [
+    {
+      "profile": "desktop",
+      "viewport": [
+        1152,
+        768
+      ],
+      "checks": [
+        "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+        "ordinary-mode tile hover/pressed/focus styles and dashboard-only animated navigation",
+        "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+        "cinematic-mode tile hover/pressed/focus feedback; no click-through",
+        "metric labels expose real committed count immediately, visual counter settles to it after create/complete",
+        "exported schema/records and valid import after explicit confirmation",
+        "task create→reload→edit/complete→reload→delete via UI; invalid import preserves content",
+        "explicit clear and demo reset via UI",
+        "all 9 direct hash routes render without overflow",
+        "actual 2D canvas bytes and draw-call counters change",
+        "dashboard-only transition and continuous art/canvas identity; real gust releases old deposits, rest settles anew; rapid nav last-wins, history back-forward",
+        "real particles hit and leave visible deposits on marked surfaces",
+        "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+        "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+        "hidden page pauses canvas, skips route animation/gust; resume without replay",
+        "optional 3D true WebGL moving frames, 2D inactive behind modal",
+        "Escape returns focus, unmounts 3D, restores desert",
+        "OFF removes ambient layers and stops CPU/GL drawing",
+        "ordinary again on fresh load",
+        "no failed resources, uncaught errors or third-party requests"
+      ],
+      "errors": [],
+      "bad_responses": [],
+      "routing": {
+        "route_anim": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 99,
+            "center_error": 0.3203125
+          },
+          "committed_nav_observed_ms": 81.6,
+          "running_samples": 12,
+          "nframes": 23
+        },
+        "ordinary_route_transition": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 214.5,
+          "running_samples": 17,
+          "nframes": 21
+        },
+        "rapid_navigation": {
+          "gust_starts": 1.0,
+          "coalesced": 0.0
+        }
+      },
+      "gust": {
+        "actual_old_grain_release_delta": 117,
+        "new_settled": 65.0,
+        "edge_pixels": 291
+      }
+    },
+    {
+      "profile": "mobile",
+      "viewport": [
+        393,
+        852
+      ],
+      "checks": [
+        "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+        "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+        "actual 2D canvas bytes and draw-call counters change",
+        "dashboard-only transition and continuous art/canvas identity; real gust releases old deposits, rest settles anew; rapid nav last-wins, history back-forward",
+        "real particles hit and leave visible deposits on marked surfaces",
+        "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+        "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+        "hidden page pauses canvas, skips route animation/gust; resume without replay",
+        "optional 3D true WebGL moving frames, 2D inactive behind modal",
+        "Escape returns focus, unmounts 3D, restores desert",
+        "OFF removes ambient layers and stops CPU/GL drawing",
+        "ordinary again on fresh load",
+        "no failed resources, uncaught errors or third-party requests"
+      ],
+      "errors": [],
+      "bad_responses": [],
+      "routing": {
+        "route_anim": {
+          "states": [
+            "native"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 88,
+            "center_error": 0.1796875
+          },
+          "committed_nav_observed_ms": 137.0,
+          "running_samples": 7,
+          "nframes": 31
+        },
+        "rapid_navigation": {
+          "gust_starts": 1.0,
+          "coalesced": 0.0
+        }
+      },
+      "gust": {
+        "actual_old_grain_release_delta": 45,
+        "new_settled": 45.0,
+        "edge_pixels": 191
+      }
+    },
+    {
+      "profile": "reduced",
+      "viewport": [
+        1152,
+        768
+      ],
+      "checks": [
+        "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+        "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+        "reduced navigation swaps immediately with no motion or gust",
+        "reduced motion: static haze and sand framebuffer with zero new painting",
+        "optional 3D reduced-motion: static draws and intentional keyboard rotation",
+        "Escape returns focus, unmounts 3D, restores desert",
+        "OFF removes ambient layers and stops CPU/GL drawing",
+        "ordinary again on fresh load",
+        "no failed resources, uncaught errors or third-party requests"
+      ],
+      "errors": [],
+      "bad_responses": [],
+      "routing": {
+        "reduced_navigation": {
+          "states": [],
+          "seen": false,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 60.9,
+          "running_samples": 0,
+          "nframes": 56
+        }
+      }
+    },
+    {
+      "profile": "fallback",
+      "viewport": [
+        1152,
+        768
+      ],
+      "checks": [
+        "ordinary entry: no canvas, no scene requests, toggle off, no overflow",
+        "full-viewport desert backdrop and non-intercepting 2D canvas; no WebGL on ON",
+        "transition fallback route without View Transition API",
+        "actual 2D canvas bytes and draw-call counters change",
+        "real particles hit and leave visible deposits on marked surfaces",
+        "equal default high on desktop and phone; quality lowers particle count only at explicit selection",
+        "all nine routes retain animation; scrolling/pointer and responsive resize keep dust anchored",
+        "hidden page pauses canvas, skips route animation/gust; resume without replay",
+        "optional 3D unavailable: static fallback, full-page 2D otherwise usable",
+        "Escape returns focus, unmounts 3D, restores desert",
+        "OFF removes ambient layers and stops CPU/GL drawing",
+        "ordinary again on fresh load",
+        "no failed resources, uncaught errors or third-party requests"
+      ],
+      "errors": [],
+      "bad_responses": [],
+      "routing": {
+        "fallback_navigation": {
+          "states": [
+            "fallback"
+          ],
+          "seen": true,
+          "continuous": {
+            "back": true,
+            "sand": true,
+            "top": true,
+            "nav": true
+          },
+          "transitionFinal": null,
+          "indicator": {
+            "width": 57,
+            "center_error": 0.3046875
+          },
+          "committed_nav_observed_ms": 113.1,
+          "running_samples": 18,
+          "nframes": 53
+        }
+      }
+    }
+  ],
+  "layout": [
+    {
+      "viewport": [
+        320,
+        640
+      ],
+      "cinema": false,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        320,
+        640
+      ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        393,
+        852
+      ],
+      "cinema": false,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        393,
+        852
+      ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "cinema": false,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "cinema": false,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 0
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "cinema": true,
+      "checked_routes": 9,
+      "overflow": false,
+      "canvas_count": 1
+    }
+  ],
+  "frame_diagnostic": {
+    "method": "ambient: visible rAF callbacks with canvas clear/draw activity; software Chromium, new headless desktop context, DPR 1, high setting; no screenshot during sample",
+    "browser": "158.0.8127.0",
+    "viewport": [
+      1152,
+      768
+    ],
+    "window_s": 6,
+    "sample_count": 349,
+    "median_frame_ms": 16.7,
+    "p95_frame_ms": 16.8,
+    "mean_observed_frames_per_s": 58.17,
+    "physical_device": false
+  },
+  "keyboard_and_glint": [
+    {
+      "cinema": false,
+      "metric_keyboard_dashboard_focus": true,
+      "task_form_focus": true,
+      "nav_pointer_glint": [
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        }
+      ],
+      "glint_cleanup": true
+    },
+    {
+      "cinema": true,
+      "metric_keyboard_dashboard_focus": true,
+      "task_form_focus": true,
+      "nav_pointer_glint": [
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": true,
+          "animation": "aur-metal-glint",
+          "pe": "none"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        },
+        {
+          "flash": false,
+          "animation": "none",
+          "pe": "auto"
+        }
+      ],
+      "glint_cleanup": true
+    },
+    {
+      "reduced_dynamic_no_click_glint_or_route_transition": true
+    }
+  ],
+  "dist_sha256": {
+    "assets/CinemaScene-BdPWrjTN.js": "5d7eda412028571e8751bef7cc88651edc437a99df30029fdd455ce4ab043e3b",
+    "assets/CinemaScene-Q15BE1hB.css": "b070360283582a14b88fef682ef1935f0be555cb80287b8650d434a42422df38",
+    "assets/DesertBackdrop-CHrkGDe6.css": "5e9b58b2f2949318ce374b0e0f441f02c28b1c402511e094218677473a218733",
+    "assets/DesertBackdrop-CwxuNdf7.js": "71c15c6d9c13f397fcda9a067c3e963d64c848ae6f8a186e1beec7a25e9d21ee",
+    "assets/SandField-BCfyFeBK.css": "1dc66d4dd3216fc586bd2f7dbe2734eb4e65d7333e1155e17fa78696d937a394",
+    "assets/SandField-BJgmzj9T.js": "0352e638888d2adf6edb2b23ee1585fba8af88c4939c50c34ca2228e1e25e4f8",
+    "assets/armillary-dial.webp": "746220a4b6cadf99373ea962e9ce0d9513b6d55bfc4ef5dfabbec105935b73e7",
+    "assets/desert-dunes-mGHDxXlb.svg": "3bad35c13c1f07f62103a49bf43d75f530f72404aaa88752bb2c8d94caf9de50",
+    "assets/index-D3OjDfVL.js": "47ec43501986234cca275cbea017996333aac85191fc5317e9ba93497d587b67",
+    "assets/index-DbtNDIIx.css": "f65e7f21cf60d65ccad8f3a501b622908bdc6d8071e93e38bab81217663e14ed",
+    "assets/materials/basalt-color.webp": "6b6c3011d6a6b5d65b26aacffb79d0ad36ca6857c75a2b17a72fbe16f6bc966e",
+    "assets/materials/basalt-normal.webp": "49e4cc5c81f7ac2fa7e03e73e7fc2b087d0f164235d99edf6d2dfcd90931c28b",
+    "assets/materials/basalt-orm.webp": "2879c918b01936a54650c654f937d28b7724c7b634700c42fe74bd66dae0a727",
+    "assets/materials/bronze-color.webp": "582d74510d7cb2a26656049f6e0314f0b739ab01069039225d86ca64ef4a40ee",
+    "assets/materials/bronze-normal.webp": "46d350f523e121375316a1c411e4478194621b19fdfa5475a878f09106226600",
+    "assets/materials/bronze-orm.webp": "76cd46f04187db1dec8dc76c193c2ad1d20ec0353f4ad5e45dfc791ea295a363",
+    "assets/materials/sand-color.webp": "664056253ccd6550c9dbd6b0b6c82fb7fbe57a77c27182ac9487d0f208fd8508",
+    "assets/materials/sand-normal.webp": "f7def9a8ff7a37851417398fe1c9d881cf5be3b7852ec34d7ad2d595765be9cf",
+    "assets/materials/sand-orm.webp": "7e2c8609f395ec7f0d647f3fa659e3294ce1b3503c6296d5addaed524b0dcbf7",
+    "assets/portal-relief.glb": "0ac16192f8d2fd4f4c5d405a152c499fce40fc77def9a2c309a650d55105b6b3",
+    "assets/sky.webp": "58b3a411e32f67b6f83e9c758440cc112db1d1661d6e7ef9746722763ece626b",
+    "index.html": "f09dff79086b15b3eee0da05a86337ee68b44760d57595213aa75440f985aa9a"
+  }
+}
